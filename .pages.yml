@@ -103,7 +103,11 @@ content:
             - Extracto
             - Frase
             - Historia
-        description: "Extracto de un libro o artículo, una frase célebre o una historia anarquista breve."
+            - Artículo
+            - Biografía
+            - Entrevista
+            - Documento
+        description: "Extracto de un libro o artículo, una frase célebre, una historia anarquista breve, un artículo de fondo, una biografía, una entrevista o un documento de archivo."
       - name: titulo
         label: Título
         type: string
@@ -221,10 +225,9 @@ content:
         description: "Días que caen dentro del rango o la repetición pero no habrá actividad (feriados, suspensiones)."
 
       - name: hora
-        label: Hora de inicio
+        label: Hora de inicio (opcional)
         type: string
-        required: true
-        description: "Formato 24 h, por ejemplo 19:30."
+        description: "Formato 24 h, por ejemplo 19:30. Si el aviso no indica hora, déjala vacía."
       - name: hora_fin
         label: Hora de término (opcional)
         type: string
