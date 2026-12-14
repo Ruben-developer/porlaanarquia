@@ -112,6 +112,15 @@
       "sitio": "https://periodicoelsolacrata.wordpress.com/"
     },
     {
+      "nombre": "La Rebelión del Matico",
+      "url": "https://larebeliondelmatico.blogspot.com/feeds/posts/default",
+      "pais": "CL",
+      "tipo": "anarquista",
+      "filtrar": false,
+      "activa": true,
+      "sitio": "https://larebeliondelmatico.blogspot.com/"
+    },
+    {
       "nombre": "Solidaridad Obrera",
       "url": "https://solidaridadobrera.cl/feed/",
       "pais": "CL",
