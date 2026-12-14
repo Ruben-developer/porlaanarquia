@@ -94,6 +94,60 @@
       "sitio": "https://radiokurruf.org/"
     },
     {
+      "nombre": "Revista Libertaria",
+      "url": "https://revistalibertaria.cl/feed/",
+      "pais": "CL",
+      "tipo": "anarquista",
+      "filtrar": false,
+      "activa": true,
+      "sitio": "https://revistalibertaria.cl/"
+    },
+    {
+      "nombre": "El Sol Ácrata",
+      "url": "https://periodicoelsolacrata.wordpress.com/feed/",
+      "pais": "CL",
+      "tipo": "anarquista",
+      "filtrar": false,
+      "activa": true,
+      "sitio": "https://periodicoelsolacrata.wordpress.com/"
+    },
+    {
+      "nombre": "Solidaridad Obrera",
+      "url": "https://solidaridadobrera.cl/feed/",
+      "pais": "CL",
+      "tipo": "anarcosindicalista",
+      "filtrar": false,
+      "activa": true,
+      "sitio": "https://solidaridadobrera.cl/"
+    },
+    {
+      "nombre": "Archivo La Revuelta",
+      "url": "https://archivohistoricolarevuelta.wordpress.com/feed/",
+      "pais": "CL",
+      "tipo": "archivo",
+      "filtrar": false,
+      "activa": true,
+      "sitio": "https://archivohistoricolarevuelta.wordpress.com/"
+    },
+    {
+      "nombre": "Mapuexpress",
+      "url": "https://www.mapuexpress.org/feed/",
+      "pais": "CL",
+      "tipo": "pueblo mapuche",
+      "filtrar": true,
+      "activa": true,
+      "sitio": "https://www.mapuexpress.org/"
+    },
+    {
+      "nombre": "Freedom (Chile)",
+      "url": "https://freedomnews.org.uk/tag/chile/feed/",
+      "pais": "GB",
+      "tipo": "anarquista",
+      "filtrar": false,
+      "activa": true,
+      "sitio": "https://freedomnews.org.uk/tag/chile/"
+    },
+    {
       "nombre": "El Ciudadano",
       "url": "https://www.elciudadano.com/feed/",
       "pais": "CL",

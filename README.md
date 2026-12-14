@@ -18,6 +18,10 @@ Sitio publicado: **https://porlaanarquia.antarquia.cl/**
 - `scripts/publicar.sh` — valida, abre el PR, espera el CI y publica en un paso.
 - `scripts/bandeja.py` — arma la bandeja de prensa del día desde `datos/fuentes.json` (sin dependencias ni IA).
 - `scripts/bandeja-diaria.sh` — guarda esa bandeja en la bóveda local.
+- `scripts/cosecha.py` — cosecha, clasifica y deduplica titulares (sin dependencias ni IA).
+- `scripts/cosecha-diaria.sh` — guarda la cosecha clasificada en la bóveda local.
+- `scripts/cosecha-automatica.sh` — cosecha, filtra lo anarquista e inserta extractos en `datos/`.
+- `scripts/importar.py` — convierte la cola revisada en fichas y las inserta en `datos/`.
 - `datos/fuentes.json` — lista de medios y palabras clave de la bandeja.
 - `favicon.svg` — sello de la publicación.
 - `assets/portada-la-protesta.jpg` — imagen de portada.
@@ -195,6 +199,126 @@ Para sumar un medio, agrega su feed a `datos/fuentes.json` con `nombre`, `url`,
 `sitio`, `pais`, `tipo`, `filtrar` y `activa`, y corre el validador. Para un
 medio generalista conviene `filtrar: true`, así solo aparecen titulares que
 tocan los temas de `palabras`.
+
+## Cosecha clasificada
+
+`scripts/cosecha.py` reutiliza la bandeja y añade tres pasos: lee el texto de
+cada nota, sugiere **destino y categoría** según las secciones del portal y
+marca **duplicados**. Tampoco publica: deja una cola de revisión.
+
+```bash
+python3 scripts/cosecha.py                  # cola de los últimos 7 días
+python3 scripts/cosecha.py --horas 48       # ventana más corta
+python3 scripts/cosecha.py --pais CL        # solo fuentes chilenas
+python3 scripts/cosecha.py --solo-anarquistas  # solo fuente o texto anarquista
+python3 scripts/cosecha.py --solo-nuevos    # oculta lo repetido
+python3 scripts/cosecha.py --stdout         # ver sin escribir archivos
+```
+
+Destinos sugeridos: `Noticia` (con categoría `Solidaridad`, `Propaganda por los
+hechos`, `Liberación Animal` o una propuesta como `Actualidad`/`Cultura`),
+`Lectura` (Artículo, Biografía, Documento, Entrevista, Historia), `Evento`,
+`Comunicado` y `Efeméride`. La confianza y las señales que la justifican van en
+cada ficha; la decisión final es humana.
+
+La deduplicación compara contra los `datos/*.json` del portal y contra el
+índice histórico `bandeja/vistos.json`, en varias capas:
+
+- misma URL canónica;
+- mismo texto normalizado (SHA-1);
+- texto muy parecido aunque esté reeditado (similitud de 5-gramas y unigramas);
+- SimHash de 64 bits para detectar republicaciones con cambios;
+- **mismo evento**: otra fuente cubre el mismo hecho, por título, entidades,
+  tipo de actividad y fechas próximas (±3 días).
+
+Salidas (ignoradas por git, en `bandeja/`): `cosecha.md` para revisar con
+casillas, `cosecha.json` para procesar y `vistos.json` para no repetir entre
+días. `--refrescar` ignora la caché de páginas; `--sin-texto` usa solo el
+resumen del feed; `--purgar-dias` controla cuánto se conserva en el índice.
+
+**En local (privado).** `scripts/cosecha-diaria.sh` guarda la cola del día en
+`~/Documentos/Antarquia/PorLaAnarquia/Cosecha/AAAA-MM-DD.md` y actualiza
+«Última cosecha.md». El cron ya está instalado junto al de la bandeja:
+
+```cron
+10 8 * * * cd ~/Repositorios/porlaanarquia && scripts/bandeja-diaria.sh
+30 8 * * * cd ~/Repositorios/porlaanarquia && scripts/cosecha-automatica.sh
+```
+
+Los registros quedan en `~/.local/state/porlaanarquia/`. El cron de las 08:30
+corre con `PUBLICAR=1`: inserta los extractos y **publica en producción**
+(`main`). La bandeja de las 08:10 no publica.
+
+### Modo automático
+
+`scripts/cosecha-automatica.sh` hace la cosecha y la importación sin revisión:
+
+- se queda solo con notas de **fuente anarquista** o cuyo texto tiene señales
+  anarquistas (`--solo-anarquistas`);
+- agrega a `datos/` un **extracto de hasta 420 caracteres** de la fuente, con
+  la línea `Extracto de [medio](enlace)`;
+- no escribe texto propio ni copia el artículo completo;
+- omite `Evento` y `Efeméride`, porque necesitan lugar o fecha histórica que no
+  se pueden deducir con seguridad;
+- es idempotente: no vuelve a insertar lo que ya está.
+
+Para publicar en la misma corrida (así está el cron):
+
+```bash
+PUBLICAR=1 scripts/cosecha-automatica.sh
+```
+
+Sin `PUBLICAR=1` solo deja los JSON listos, para revisarlos antes.
+
+El filtro se ajusta en `TIPOS_ANARQUISTAS`, `TERMINOS_FUERTES` y
+`TERMINOS_AFINES`, en `scripts/cosecha.py` (y su copia en `importar.py`). Para
+ver qué se insertaría sin escribir nada:
+
+```bash
+python3 scripts/importar.py --automatico --json RUTA/cola.json --solo-ver
+```
+
+### De la cola al portal (con revisión)
+
+La revisión sigue disponible para cuando quieras elegir a mano. El trabajo
+mecánico se automatiza:
+
+1. Marca `[x]` en el `cosecha.md` del día.
+2. Crea una ficha editable por cada titular marcado:
+
+   ```bash
+   python3 scripts/importar.py --borradores \
+     --cola ~/Documentos/Antarquia/PorLaAnarquia/Cosecha/2026-12-14.md \
+     --json ~/Documentos/Antarquia/PorLaAnarquia/Cosecha/2026-12-14.json
+   ```
+
+3. Completa en `bandeja/borradores/` lo que falta: `lugar`, `bajada`,
+   `cuerpo`, `hora`, `ciudad`, etc. Cada ficha trae ya el título, la fecha, la
+   fuente, el enlace y la categoría sugerida.
+4. Comprueba qué se insertaría, sin escribir nada:
+
+   ```bash
+   python3 scripts/importar.py --aplicar --solo-ver
+   ```
+
+5. Inserta en `datos/*.json` y valida el esquema:
+
+   ```bash
+   python3 scripts/importar.py --aplicar
+   ```
+
+   Si la validación falla, restaura los archivos automáticamente. El importador
+   es idempotente por `id` (`cos-…`): no duplica una ficha ya aplicada;
+   `--actualizar` la reemplaza si la corriges.
+
+6. Publica como siempre:
+
+   ```bash
+   scripts/publicar.sh "noticias: incorporar la cosecha del 14 de diciembre"
+   ```
+
+El importador no copia el artículo completo: añade al cuerpo una línea
+`Fuente: [medio](enlace)` y deja el texto editorial en tus manos.
 
 ## Ver en local
 

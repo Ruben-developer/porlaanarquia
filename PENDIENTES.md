@@ -95,11 +95,35 @@ scripts/publicar.sh "feat: qué cambia"
 
 ## Bandeja de prensa
 
-- [ ] Revisar la lista inicial de `datos/fuentes.json` (9 medios) y sacar o sumar
-      fuentes. Anarkismo quedó fuera porque su feed devolvía 503 y el certificado
-      no coincide con el dominio.
-- [ ] Decidir el destino diario: bóveda local (`scripts/bandeja-diaria.sh`) o
-      issue del repositorio (público). Instalar el cron o dejar el Action.
+- [x] Revisar la lista de `datos/fuentes.json`: quedaron 15 medios activos.
+      Se descartaron dominios caídos o secuestrados (`hommodolars.org`,
+      `accion-directa.org`, `contrainfo.org`, `documentacion.cl`,
+      `instintosalvaje.noblogs.org`, `grupogomezrojas.noblogs.org`,
+      `periodicoacracia.com`) y feeds demasiado generalistas para Chile.
+- [x] Cosecha clasificada y deduplicada: `scripts/cosecha.py` lee el texto de
+      cada nota, propone destino y categoría, y compara contra el portal y el
+      índice histórico (texto exacto, casi duplicado, SimHash y mismo evento).
+- [x] Destino diario local: crons instalados a las 08:10 (bandeja) y 08:30
+      (cosecha automática), con registro en `~/.local/state/porlaanarquia/`.
+      El Action público de la bandeja sigue activo; ninguno publica solo.
+- [x] Modo automático sin revisión: `scripts/cosecha-automatica.sh` filtra
+      fuente o texto anarquista, inserta solo un extracto con crédito y enlace,
+      omite Evento/Efeméride y valida con rollback. `PUBLICAR=1` publica en la
+      misma corrida (desactivado por defecto).
+- [x] Post-revisión semiautomática: `scripts/importar.py` crea fichas desde
+      las casillas marcadas, las inserta en `datos/*.json` con validación y
+      rollback, y no publica. La publicación sigue manual con `publicar.sh`.
+- [ ] Revisar una semana de cosecha automática: proporción de aciertos,
+      clasificación Noticia/Lectura y calidad de los extractos; ajustar
+      `TIPOS_ANARQUISTAS`, `TERMINOS_FUERTES` y `TERMINOS_AFINES`.
+- [x] Decidir si se activa `PUBLICAR=1` en el cron: activado a las 08:30 para
+      insertar y publicar en producción (`main`). La bandeja de las 08:10 sigue
+      sin publicar.
+- [ ] Probar el circuito completo con una revisión real: marcar casillas,
+      completar una ficha, `--aplicar` y publicar.
+- [ ] Revisar la cola `bandeja/cosecha.md` durante una semana y ajustar las
+      señales de clasificación; hoy `Actualidad` y `Cultura` son categorías
+      propuestas, no categorías existentes en `datos/noticias.json`.
 - [ ] Ajustar `palabras` después de una semana, viendo qué titulares sobran.
 - [ ] (Opcional) Resumen de una línea por titular con un modelo local pequeño;
       hoy el filtro es por fuente y palabras, sin IA, para que sea predecible.
