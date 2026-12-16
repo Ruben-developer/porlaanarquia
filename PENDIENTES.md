@@ -107,9 +107,20 @@ scripts/publicar.sh "feat: qué cambia"
       (cosecha automática), con registro en `~/.local/state/porlaanarquia/`.
       El Action público de la bandeja sigue activo; ninguno publica solo.
 - [x] Modo automático sin revisión: `scripts/cosecha-automatica.sh` filtra
-      fuente o texto anarquista, inserta solo un extracto con crédito y enlace,
-      omite Evento/Efeméride y valida con rollback. `PUBLICAR=1` publica en la
-      misma corrida (desactivado por defecto).
+      fuente o texto anarquista, exige relación con Chile y español, inserta
+      solo un extracto con crédito y enlace, omite Evento/Efeméride y valida
+      con rollback. `PUBLICAR=1` publica en la misma corrida (activado en cron).
+- [x] Limpieza de lo cosechado que no cumplía Chile + español: se eliminaron
+      10 noticias y 4 lecturas (CNT/España y CrimethInc./inglés) y quedaron
+      la editorial de El Sol Ácrata y el comunicado de Solidaridad Obrera.
+- [x] Auditoría reutilizable: `scripts/revisar.py` informa y, con `--aplicar`,
+      elimina lo que no sea de Chile o no esté en español, con validación y
+      rollback.
+- [ ] Decidir si se purga el archivo histórico: la auditoría completa detectó
+      67 registros antiguos fuera de la regla (19 noticias, 32 lecturas,
+      5 comunicados, 7 eventos y 4 efemérides), en su mayoría material
+      internacional o de España. No se tocaron para no borrar archivo sin
+      confirmación.
 - [x] Post-revisión semiautomática: `scripts/importar.py` crea fichas desde
       las casillas marcadas, las inserta en `datos/*.json` con validación y
       rollback, y no publica. La publicación sigue manual con `publicar.sh`.

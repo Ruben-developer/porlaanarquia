@@ -211,6 +211,8 @@ python3 scripts/cosecha.py                  # cola de los últimos 7 días
 python3 scripts/cosecha.py --horas 48       # ventana más corta
 python3 scripts/cosecha.py --pais CL        # solo fuentes chilenas
 python3 scripts/cosecha.py --solo-anarquistas  # solo fuente o texto anarquista
+python3 scripts/cosecha.py --solo-chile     # solo fuente o texto de Chile
+python3 scripts/cosecha.py --solo-espanol   # solo textos en español
 python3 scripts/cosecha.py --solo-nuevos    # oculta lo repetido
 python3 scripts/cosecha.py --stdout         # ver sin escribir archivos
 ```
@@ -255,6 +257,8 @@ corre con `PUBLICAR=1`: inserta los extractos y **publica en producción**
 
 - se queda solo con notas de **fuente anarquista** o cuyo texto tiene señales
   anarquistas (`--solo-anarquistas`);
+- exige que la nota sea **de Chile** (fuente chilena o mención explícita de
+  Chile) y que esté **en español** (`--solo-chile --solo-espanol`);
 - agrega a `datos/` un **extracto de hasta 420 caracteres** de la fuente, con
   la línea `Extracto de [medio](enlace)`;
 - no escribe texto propio ni copia el artículo completo;
@@ -270,13 +274,25 @@ PUBLICAR=1 scripts/cosecha-automatica.sh
 
 Sin `PUBLICAR=1` solo deja los JSON listos, para revisarlos antes.
 
-El filtro se ajusta en `TIPOS_ANARQUISTAS`, `TERMINOS_FUERTES` y
-`TERMINOS_AFINES`, en `scripts/cosecha.py` (y su copia en `importar.py`). Para
+El filtro se ajusta en `TIPOS_ANARQUISTAS`, `TERMINOS_FUERTES`,
+`TERMINOS_AFINES`, `TERMINOS_CHILE` y las listas de `ES_STOPWORDS` /
+`EN_STOPWORDS`, en `scripts/cosecha.py` (y su copia en `importar.py`). Para
 ver qué se insertaría sin escribir nada:
 
 ```bash
 python3 scripts/importar.py --automatico --json RUTA/cola.json --solo-ver
 ```
+
+Para revisar lo ya publicado contra la regla Chile + español:
+
+```bash
+python3 scripts/revisar.py                    # informe de todo el archivo
+python3 scripts/revisar.py --solo-nuevos      # solo lo cosechado (id cos-)
+python3 scripts/revisar.py --solo-nuevos --aplicar  # elimina lo que no cumple
+```
+
+`revisar.py` valida los datos después de borrar y restaura los archivos si la
+validación falla.
 
 ### De la cola al portal (con revisión)
 

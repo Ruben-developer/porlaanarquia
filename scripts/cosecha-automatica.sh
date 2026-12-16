@@ -24,8 +24,8 @@ mkdir -p "$destino"
 fecha="$(date +%F)"
 base="$destino/$fecha"
 
-python3 scripts/cosecha.py --solo-anarquistas --vistos "$vistos" \
-  --cache "$cache" --salida "$base"
+python3 scripts/cosecha.py --solo-anarquistas --solo-chile --solo-espanol \
+  --vistos "$vistos" --cache "$cache" --salida "$base"
 python3 scripts/importar.py --automatico --json "$base.json"
 
 if [[ "${PUBLICAR:-0}" == "1" ]]; then

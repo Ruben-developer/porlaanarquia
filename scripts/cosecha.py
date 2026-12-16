@@ -612,6 +612,80 @@ def detectar_anarquista(titulo: str, texto: str, fuente: dict) -> tuple[bool, li
     return bool(motivos), motivos
 
 
+# Filtro editorial: Chile y español.
+TERMINOS_CHILE = {
+    "chile", "chileno", "chilena", "chilenos", "chilenas",
+    "santiago", "valparaiso", "vina del mar", "concepcion", "temuco",
+    "valdivia", "puerto montt", "punta arenas", "arica", "iquique",
+    "antofagasta", "calama", "tocopilla", "copiapo", "la serena",
+    "coquimbo", "rancagua", "talca", "chillan", "osorno", "coyhaique",
+    "puerto aysen", "puerto natales", "wallmapu", "mapuche", "mapuches",
+    "araucania", "carabineros", "pdi", "gendarmeria", "la moneda",
+    "estallido social", "18 de octubre", "convencion constitucional",
+    "pudahuel", "maipu", "la florida", "recoleta", "independencia",
+    "san bernardo", "la pintana", "puente alto", "cerro navia", "lo espejo",
+    "estacion central", "plaza italia", "plaza dignidad", "nunoa",
+    "providencia", "las condes", "quilicura", "renca", "conchali",
+    "el bosque", "san miguel", "san joaquin", "pedro aguirre cerda",
+    "pinochet", "allende", "boric", "kast", "bachelet", "pinera",
+}
+IDIOMAS_PAIS = {"US": "en", "GB": "en", "CL": "es", "ES": "es",
+                "AR": "es", "BO": "es", "BR": "pt", "CO": "es",
+                "EC": "es", "MX": "es", "PE": "es", "PY": "es",
+                "UY": "es", "VE": "es", "FR": "fr", "IT": "it",
+                "DE": "de"}
+ES_STOPWORDS = set("""
+el la los las un una unos unas de del al a en y o u que por para con sin
+sobre entre se su sus es son fue fueron como pero mas le les lo ya muy
+tambien desde hasta cuando donde porque este esta estos estas ese esa esos
+esas hay han ha ser estar tiene tienen hace hacen contra tras durante nos
+nuestro nuestra nuestros nuestras os me te mi tu mis tus nada nadie todo
+todos toda todas otro otra otros otras mismo misma solo aqui asi ahora
+siempre nunca tampoco ademas aunque mientras luego entonces pues sino cada
+cual cuales quien quienes algo alguien algun alguna alguno algunos algunas
+mucho mucha muchos muchas poco poca pocos pocas tan tanto tanta
+""".split())
+EN_STOPWORDS = set("""
+the and of to in for with on that this from was were is are by at it its
+his her their they we you not have has had will would can could about
+after before over under between during into through out up down off again
+further then once here there when where why how all any both each few more
+most other some such nor only own same than too very just now also been
+being do does did doing if because until while against above below should
+""".split())
+
+
+def detectar_chile(titulo: str, texto: str, fuente: dict) -> tuple[bool, list[str]]:
+    """Marca si la nota es de una fuente chilena o menciona Chile."""
+    motivos = []
+    if (fuente.get("pais") or "").upper() == "CL":
+        motivos.append("fuente Chile")
+    plano = normalizar(f"{titulo} {texto[:6000]}")
+    encontrados = sorted(
+        t for t in TERMINOS_CHILE if re.search(rf"\b{re.escape(t)}\b", plano)
+    )
+    if encontrados:
+        motivos.append("menciona Chile: " + ", ".join(encontrados[:4]))
+    return bool(motivos), motivos
+
+
+def detectar_espanol(texto: str, fuente: dict) -> tuple[bool, str]:
+    """Separa el español del inglés con palabras funcionales."""
+    tokens = normalizar(texto).split()
+    es = sum(1 for t in tokens if t in ES_STOPWORDS)
+    en = sum(1 for t in tokens if t in EN_STOPWORDS)
+    if es >= 3 and es > en:
+        return True, f"español ({es} señales)"
+    if en >= 3 and en > es:
+        return False, f"inglés ({en} señales)"
+    if es and not en:
+        return True, f"español ({es} señales)"
+    if en and not es:
+        return False, f"inglés ({en} señales)"
+    idioma = IDIOMAS_PAIS.get((fuente.get("pais") or "").upper(), "es")
+    return idioma == "es", f"idioma de la fuente ({idioma})"
+
+
 def puntuar(senales: dict, plano: str) -> tuple[int, list[str]]:
     total, pistas = 0, []
     for patron, peso, etiqueta in senales:
@@ -1078,6 +1152,10 @@ def cosechar(args) -> tuple[list[dict], list[tuple[str, str]], list[str]]:
             clasificacion = clasificar(entrada["titulo"], texto, fuente, entrada["fecha"].date())
             anarquista, senales_anarquistas = detectar_anarquista(
                 entrada["titulo"], texto, fuente)
+            chile, senales_chile = detectar_chile(
+                entrada["titulo"], texto, fuente)
+            espanol, senal_idioma = detectar_espanol(
+                f"{entrada['titulo']} {texto}", fuente)
             item = {
                 "titulo": entrada["titulo"],
                 "enlace": entrada["enlace"],
@@ -1092,6 +1170,10 @@ def cosechar(args) -> tuple[list[dict], list[tuple[str, str]], list[str]]:
                 "error_pagina": error_pagina,
                 "anarquista": anarquista,
                 "senales_anarquistas": senales_anarquistas,
+                "chile": chile,
+                "senales_chile": senales_chile,
+                "espanol": espanol,
+                "senal_idioma": senal_idioma,
                 **clasificacion,
             }
             items.append(preparar(item))
@@ -1125,7 +1207,9 @@ def armar_markdown(items: list[dict], errores, vacias, args, portal_total: int) 
         f"**{len(items)} titulares** · ventana de {args.horas} h · "
         f"**{cuenta['nuevo']} nuevos** · **{cuenta['casi duplicado']} casi duplicados** · "
         f"**{cuenta['repetido']} repetidos** · **{cuenta['mismo evento']} posibles mismos eventos**"
-        + (" · **solo anarquistas**" if args.solo_anarquistas else ""),
+        + (" · **solo anarquistas**" if args.solo_anarquistas else "")
+        + (" · **solo Chile**" if args.solo_chile else "")
+        + (" · **solo español**" if args.solo_espanol else ""),
         "",
         f"Comparado con **{portal_total} registros** del portal y con el índice "
         f"`{ruta_vistos}`. Texto completo leído en {con_texto} de {len(items)}.",
@@ -1307,6 +1391,10 @@ def main() -> int:
                         help="ocultar lo repetido y lo casi duplicado")
     parser.add_argument("--solo-anarquistas", action="store_true",
                         help="mostrar solo fuente o contenido anarquista")
+    parser.add_argument("--solo-chile", action="store_true",
+                        help="mostrar solo fuente o contenido relacionado con Chile")
+    parser.add_argument("--solo-espanol", action="store_true",
+                        help="mostrar solo textos en español")
     parser.add_argument("--stdout", action="store_true", help="imprimir el Markdown y no escribir archivos")
     args = parser.parse_args()
 
@@ -1315,6 +1403,10 @@ def main() -> int:
     items, errores, vacias = cosechar(args)
     if args.solo_anarquistas:
         items = [i for i in items if i.get("anarquista")]
+    if args.solo_chile:
+        items = [i for i in items if i.get("chile")]
+    if args.solo_espanol:
+        items = [i for i in items if i.get("espanol")]
     portal = [preparar(r) for r in corpus_portal()]
     vistos = []
     for registro in cargar_vistos(args.vistos):
