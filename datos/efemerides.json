@@ -1,11 +1,411 @@
 [
   {
+    "titulo": "Publicación de The Peaceful Revolutionist",
+    "dia": 1,
+    "mes": 1,
+    "anio": 1833,
+    "texto": "Apareció en Estados Unidos el primer periódico anarquista conocido, editado por Josiah Warren.",
+    "detalle": "El periódico fue escrito e impreso en Cincinnati por Josiah Warren, anarquista individualista estadounidense, con tipos y planchas de su propia invención. Tuvo una existencia breve, de alrededor de un año.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/1_Gennaio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/The_Peaceful_Revolutionist)."
+  },
+  {
+    "titulo": "Semana Trágica en Buenos Aires",
+    "dia": 7,
+    "mes": 1,
+    "anio": 1919,
+    "texto": "La represión de una huelga metalúrgica derivó en una semana de masacres y ataques en Buenos Aires.",
+    "detalle": "La huelga iniciada en los talleres metalúrgicos Vasena fue reprimida por la policía y por grupos parapoliciales de la Liga Patriótica. Durante varios días hubo enfrentamientos, detenciones y ataques antisemitas; las estimaciones de víctimas varían entre decenas y cientos de personas.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/7_Gennaio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Semana_Tr%C3%A1gica_%28Argentina%29)."
+  },
+  {
+    "titulo": "Insurrección anarquista en España",
+    "dia": 8,
+    "mes": 1,
+    "anio": 1933,
+    "texto": "La CNT y la FAI lanzaron una insurrección en varias ciudades españolas, duramente reprimida por el gobierno.",
+    "detalle": "La revuelta se extendió por Cataluña, Aragón, Andalucía y el Levante con el objetivo de impedir la consolidación de la República burguesa. En Casas Viejas (Cádiz), la Guardia de Asalto y la Guardia Civil mataron a campesinos y a la familia de Seisdedos.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/8_Gennaio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Insurrecci%C3%B3n_anarquista_de_enero_de_1933)."
+  },
+  {
+    "titulo": "Muere Louise Michel",
+    "dia": 9,
+    "mes": 1,
+    "anio": 1905,
+    "texto": "Falleció en Marsella Louise Michel, educadora, escritora y una de las principales figuras anarquistas de la Comuna de París.",
+    "detalle": "Conocida como la Virgen Roja, participó en la Comuna de París de 1871 y fue deportada a Nueva Caledonia. Al regresar a Francia mantuvo una intensa actividad de propaganda anarquista y feminista, y contribuyó a consolidar la bandera negra como símbolo libertario.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/9_Gennaio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Louise_Michel)."
+  },
+  {
+    "titulo": "Nace Pierre-Joseph Proudhon",
+    "dia": 15,
+    "mes": 1,
+    "anio": 1809,
+    "texto": "Nació en Besanzón Pierre-Joseph Proudhon, filósofo y teórico francés, primera persona en reivindicar el término anarquista.",
+    "detalle": "En 1840 publicó ¿Qué es la propiedad?, donde formuló la célebre tesis de que la propiedad es un robo y desarrolló las bases del mutualismo. Su obra influyó en Bakunin, Kropotkin y Malatesta.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/15_Gennaio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Pierre-Joseph_Proudhon)."
+  },
+  {
+    "titulo": "Muerte de Kôtoku Shûsui y sus 11 compañeros",
+    "dia": 24,
+    "mes": 1,
+    "anio": 1911,
+    "texto": "El 24 de Enero de 1911, doce anarquistas japoneses murieron en la horca bajo presuntos cargos de haber sido parte de una conspiración para asesinar al Emperador Meiji. Otros 12 anarquistas, entre cientos de sospechosos que fueron arrestados, recibieron cadena perpetua.",
+    "detalle": "El 24 de Enero de 1911, doce anarquistas japoneses murieron en la horca bajo presuntos cargos de haber sido parte de una conspiración para asesinar al Emperador Meiji. Otros 12 anarquistas, entre cientos de sospechosos que fueron arrestados, recibieron cadena perpetua. En realidad, jamás se pudo comprobar que tal conspiración haya existido ni mucho menos que estos doce anarquistas hayan tomado parte alguna en ella. Como se desprende de un comunicado de la Embajada Japonesa en los EEUU, publicada en el Washington Herald, publicada el 30 de Diciembre de 1910, los condenados eran ante todo llevados a la horca por ser anarquistas: “El juicio de Denjiro Kotoku y los otros acusados, ha demostrado que son anarquistas comunistas. Ellos idearon un plan secreto para asesinar el pasado Agosto al Emperador así como a los ministros de Su Majestad, con el fin de propagar sus ideas de esta manera, a la vez que se entregaban al incendio y saqueo. Estos hechos han sido establecidos por sus confesiones, por la existencia de bombas y otras pruebas”.\n\nhttps://jjmlsm.wordpress.com/2016/01/24/sobre-la-muerte-de-kotoku-shusui-y-sus-11-companeros-1911/",
+    "imagen": "assets/3.png"
+  },
+  {
+    "titulo": "Muere Piotr Kropotkin",
+    "dia": 8,
+    "mes": 2,
+    "anio": 1921,
+    "texto": "Falleció en Dmitrov, cerca de Moscú, Piotr Kropotkin, geógrafo y principal teórico del anarcocomunismo.",
+    "detalle": "Nacido en Moscú en 1842, desarrolló la teoría del apoyo mutuo y escribió obras como La conquista del pan y El apoyo mutuo. Su funeral en Moscú fue la última manifestación pública de los anarquistas bajo el régimen bolchevique.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/8_Febbraio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Piotr_Kropotkin)."
+  },
+  {
+    "titulo": "Nace Federica Montseny",
+    "dia": 12,
+    "mes": 2,
+    "anio": 1905,
+    "texto": "Nació en Madrid Federica Montseny, escritora, anarquista y sindicalista de la CNT.",
+    "detalle": "Hija de los anarquistas Federico Urales y Soledad Gustavo, dirigió la revista La Revista Blanca y se convirtió en una de las voces más conocidas del anarquismo español. En noviembre de 1936 sería la primera mujer ministra de España, al frente del Ministerio de Sanidad.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/12_Febbraio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Federica_Montseny)."
+  },
+  {
+    "titulo": "Aparece Le Révolté",
+    "dia": 22,
+    "mes": 2,
+    "anio": 1879,
+    "texto": "Salió en Ginebra el primer número de Le Révolté, periódico anarquista fundado por Piotr Kropotkin, François Dumartheray y Georg Herzig.",
+    "detalle": "Contó con el apoyo de Élisée Reclus y se convirtió en un referente de la prensa anarquista europea. En 1883 pasó a ser dirigido por Jean Grave y en 1887 se transformó en La Révolte.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/22_Febbraio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Le_R%C3%A9volt%C3%A9)."
+  },
+  {
+    "titulo": "Primer número de Umanità Nova",
+    "dia": 26,
+    "mes": 2,
+    "anio": 1920,
+    "texto": "Salió en Milán el primer número de Umanità Nova, diario anarquista fundado por Errico Malatesta.",
+    "detalle": "Llegó a tiradas de decenas de miles de ejemplares y contó con colaboradores como Luigi Fabbri, Camillo Berneri y Nella Giacomelli. Fue cerrado por el régimen fascista en 1922 y reapareció en 1945 como órgano de la Federación Anarquista Italiana.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/26_Febbraio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Umanit%C3%A0_Nova)."
+  },
+  {
+    "titulo": "Comienza la rebelión de Kronstadt",
+    "dia": 1,
+    "mes": 3,
+    "anio": 1921,
+    "texto": "Marinos y soldados de la fortaleza naval de Kronstadt se alzaron contra el gobierno bolchevique.",
+    "detalle": "Los rebeldes reclamaban soviets libremente elegidos, libertades civiles y mayor autonomía económica para campesinos y obreros. La rebelión fue reprimida por el Ejército Rojo dirigido por Trotski; la fortaleza cayó el 17 de marzo, con miles de víctimas.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/1_Marzo). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Rebeli%C3%B3n_de_Kronstadt)."
+  },
+  {
+    "titulo": "Asesinato de Salvador Seguí",
+    "dia": 10,
+    "mes": 3,
+    "anio": 1923,
+    "texto": "Fue asesinado en Barcelona Salvador Seguí, destacado dirigente del anarcosindicalismo español y de la CNT.",
+    "detalle": "Conocido como el Noi del Sucre, defendió la organización sindical y la acción directa frente a la patronal y a los pistoleros. Su asesinato a tiros conmocionó a la clase obrera catalana.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/10_Marzo). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Salvador_Segu%C3%AD)."
+  },
+  {
+    "titulo": "Nace Élisée Reclus",
+    "dia": 15,
+    "mes": 3,
+    "anio": 1830,
+    "texto": "Nació en Sainte-Foy-la-Grande Élisée Reclus, geógrafo y militante anarquista francés, creador de la geografía social.",
+    "detalle": "Participó en la Comuna de París y fue miembro de la Primera Internacional. Escribió una monumental Geografía universal y colaboró con Kropotkin y Jean Grave en la prensa anarquista.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/15_Marzo). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/%C3%89lis%C3%A9e_Reclus)."
+  },
+  {
+    "titulo": "Proclamación de la Comuna de París",
+    "dia": 18,
+    "mes": 3,
+    "anio": 1871,
+    "texto": "El pueblo de París se sublevó y proclamó la Comuna, un gobierno obrero y autogestionario que duró hasta el 28 de mayo.",
+    "detalle": "Tras la derrota francesa ante Prusia y el sitio de París, la Guardia Nacional desobedeció al gobierno de Thiers. La Comuna impulsó medidas como la separación de la Iglesia y el Estado, la educación laica y la gestión obrera de talleres; fue aplastada en la Semana Sangrienta, con miles de muertos y deportados.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/18_Marzo). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Comuna_de_Par%C3%ADs)."
+  },
+  {
+    "titulo": "Nace Rudolf Rocker",
+    "dia": 25,
+    "mes": 3,
+    "anio": 1873,
+    "texto": "Nació en Maguncia Rudolf Rocker, anarcosindicalista y escritor alemán.",
+    "detalle": "Militó en el movimiento anarquista judío de Londres, donde editó el periódico en yiddish Arbeter Fraynd. Escribió obras influyentes como Anarcosindicalismo (teoría y práctica) y Nacionalismo y cultura.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/25_Marzo). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Rudolf_Rocker)."
+  },
+  {
+    "titulo": "Nace Francisco Ascaso",
+    "dia": 1,
+    "mes": 4,
+    "anio": 1901,
+    "texto": "Nació en Almudévar (Huesca) Francisco Ascaso, militante anarquista y anarcosindicalista español.",
+    "detalle": "Formó parte de los grupos Los Justicieros y Los Solidarios junto a Buenaventura Durruti, y militó en la CNT. Murió el 20 de julio de 1936 en los combates por el cuartel de Atarazanas, en Barcelona, durante la respuesta popular al golpe militar.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/1_Aprile). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Francisco_Ascaso)."
+  },
+  {
+    "titulo": "Nace Paul Robin",
+    "dia": 3,
+    "mes": 4,
+    "anio": 1837,
+    "texto": "Nació en Tolón Paul Robin, pedagogo anarquista francés, defensor de la educación integral y del neomaltusianismo.",
+    "detalle": "Dirigió el orfanato de Cempuis, donde puso en práctica una pedagogía racionalista, mixta y sin castigos. Fue también un activo propagandista de la libertad de elección reproductiva y de la reducción de la natalidad.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/3_Aprile). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Paul_Robin)."
+  },
+  {
+    "titulo": "Intento insurreccional de la Banda del Matese",
+    "dia": 5,
+    "mes": 4,
+    "anio": 1877,
+    "texto": "En los montes del Matese (Campania), un grupo de internacionalistas liderado por Carlo Cafiero y Errico Malatesta se levantó en armas.",
+    "detalle": "La partida, integrada por una veintena de militantes, intentó ocupar pueblos de la zona y extender la insurrección con el lema «Ni siervos, ni patrones». Tras un enfrentamiento con carabineros en la noche del 4 al 5 de abril, se dispersó por las montañas y la mayoría de sus miembros fueron detenidos.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/5_Aprile). Contrastado con [Wikipedia en italiano](https://it.wikipedia.org/wiki/Banda_del_Matese)."
+  },
+  {
+    "titulo": "Muere William Godwin",
+    "dia": 7,
+    "mes": 4,
+    "anio": 1836,
+    "texto": "Falleció en Londres William Godwin, escritor y filósofo británico considerado uno de los precursores del pensamiento anarquista.",
+    "detalle": "Su obra Investigación acerca de la justicia política (1793) defendió la perfectibilidad humana, la abolición del Estado y la organización voluntaria de la sociedad. Fue esposo de Mary Wollstonecraft y padre de Mary Shelley.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/7_Aprile). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/William_Godwin)."
+  },
+  {
+    "titulo": "Nace Benjamin Tucker",
+    "dia": 17,
+    "mes": 4,
+    "anio": 1854,
+    "texto": "Nació en Dartmouth, Massachusetts, Benjamin Tucker, teórico del anarcoindividualismo estadounidense.",
+    "detalle": "Difundió sus ideas a través del periódico Liberty, que publicó entre 1881 y 1908, y tradujo al inglés a autores como Proudhon, Bakunin y Kropotkin. Su pensamiento combinaba el mutualismo, el individualismo y la crítica del monopolio estatal.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/17_Aprile). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Benjamin_Tucker)."
+  },
+  {
+    "titulo": "Día Internacional de los Trabajadores en memoria de los Mártires de Chicago",
+    "dia": 1,
+    "mes": 5,
+    "anio": 1886,
+    "texto": "La huelga por la jornada laboral por las 8 horas y la ejecución de los lideres sindicales."
+  },
+  {
+    "titulo": "Asesinato de Gustav Landauer",
+    "dia": 2,
+    "mes": 5,
+    "anio": 1919,
+    "texto": "Fue asesinado en Múnich Gustav Landauer, teórico anarquista y escritor alemán.",
+    "detalle": "Participó en la República de los Consejos de Baviera, donde fue comisario de Educación, y fue un referente del anarquismo social y comunitario alemán. Fue asesinado por grupos de extrema derecha tras el aplastamiento de la república consejista.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/2_Maggio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Gustav_Landauer)."
+  },
+  {
+    "titulo": "Asesinato de Camillo Berneri",
+    "dia": 5,
+    "mes": 5,
+    "anio": 1937,
+    "texto": "Fue asesinado en Barcelona Camillo Berneri, filósofo y militante anarquista italiano.",
+    "detalle": "Exiliado antifascista, se trasladó a España al estallar la Guerra Civil y participó en la revolución desde la CNT-FAI y la revista Guerra di classe. Fue secuestrado y asesinado junto a Francesco Barbieri por fuerzas estalinistas durante las Jornadas de Mayo de 1937.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/5_Maggio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Camillo_Berneri)."
+  },
+  {
+    "titulo": "Muere Emma Goldman",
+    "dia": 14,
+    "mes": 5,
+    "anio": 1940,
+    "texto": "Falleció en Toronto Emma Goldman, anarquista, escritora y agitadora lituano-estadounidense.",
+    "detalle": "Militante en Estados Unidos desde 1885, fue perseguida y deportada en 1919 por su oposición a la guerra y su activismo revolucionario. Pasó sus últimos años en Europa y Canadá, apoyando la revolución española de 1936.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/14_Maggio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Emma_Goldman)."
+  },
+  {
+    "titulo": "Nace Mijaíl Bakunin",
+    "dia": 30,
+    "mes": 5,
+    "anio": 1814,
+    "texto": "Nació en Priamújino, Rusia, Mijaíl Bakunin, revolucionario y teórico anarquista.",
+    "detalle": "Figura central de la Primera Internacional, enfrentó la autoridad de Marx y defendió el anarcocolectivismo y la destrucción revolucionaria del Estado. Su pensamiento influyó en el anarquismo europeo y latinoamericano.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/30_Maggio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Mija%C3%ADl_Bakunin)."
+  },
+  {
+    "titulo": "Comienza la Semana Roja en Italia",
+    "dia": 7,
+    "mes": 6,
+    "anio": 1914,
+    "texto": "Comenzó en Ancona la Semana Roja, una insurrección popular que se extendió por varias regiones de Italia.",
+    "detalle": "La protesta estalló tras la muerte de tres manifestantes por la policía durante una manifestación contra el militarismo y la guerra. La huelga general y los disturbios duraron hasta el 14 de junio y fueron duramente reprimidos.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/7_Giugno). Contrastado con [Wikipedia en italiano](https://it.wikipedia.org/wiki/Settimana_rossa)."
+  },
+  {
+    "titulo": "Asesinato de Kurt Wilckens",
+    "dia": 16,
+    "mes": 6,
+    "anio": 1923,
+    "texto": "Fue asesinado en la cárcel de Buenos Aires Kurt Wilckens, militante anarquista alemán que había matado al teniente coronel Héctor Varela.",
+    "detalle": "Wilckens, obrero y periodista, asesinó a Varela en enero de 1923 como represalia por la masacre de trabajadores en la Patagonia rebelde. Condenado a prisión, fue abatido en su celda por un miembro de la Liga Patriótica Argentina que entró armado en la cárcel.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Kurt_Gustav_Wilckens)."
+  },
+  {
+    "titulo": "Muere Max Stirner",
+    "dia": 26,
+    "mes": 6,
+    "anio": 1856,
+    "texto": "Falleció en Berlín Max Stirner, filósofo alemán y autor de El único y su propiedad.",
+    "detalle": "Su obra, publicada en 1845, expuso una crítica radical del Estado, la religión y la moral desde el egoísmo individualista. Su pensamiento influyó en el anarquismo individualista y en corrientes posteriores.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/26_Giugno). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Max_Stirner)."
+  },
+  {
+    "titulo": "Fundación de la IWW",
+    "dia": 27,
+    "mes": 6,
+    "anio": 1905,
+    "texto": "Comenzó en Chicago la convención que fundó la Industrial Workers of the World (IWW), sindicato revolucionario estadounidense.",
+    "detalle": "La IWW se organizó como un «sindicato único» que agrupaba a todos los trabajadores de cada industria, sin distinciones de raza, sexo o nacionalidad, y adoptó la acción directa y la huelga general como herramientas. Entre sus militantes estuvieron Lucy Parsons, Bill Haywood y, más tarde, Joe Hill.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/27_Giugno). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Industrial_Workers_of_the_World)."
+  },
+  {
+    "titulo": "Muere Alexander Berkman",
+    "dia": 28,
+    "mes": 6,
+    "anio": 1936,
+    "texto": "Falleció en Niza Alexander Berkman, escritor y militante anarquista ruso-estadounidense.",
+    "detalle": "Compañero y colaborador de Emma Goldman, intentó en 1892 atentar contra el empresario Henry Clay Frick en el contexto de la huelga de Homestead. Escribió Memorias de prisión de un anarquista y El ABC del anarquismo.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/28_Giugno). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Alexander_Berkman)."
+  },
+  {
+    "titulo": "Publicación de ¿Qué es la propiedad?",
+    "dia": 30,
+    "mes": 6,
+    "anio": 1840,
+    "texto": "Se publicó ¿Qué es la propiedad? de Pierre-Joseph Proudhon, obra fundacional del anarquismo moderno.",
+    "detalle": "En sus páginas aparece la célebre fórmula «la propiedad es un robo» y se critica la legitimidad del derecho de propiedad. El libro influyó decisivamente en el pensamiento libertario posterior.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/30_Giugno). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/%C2%BFQu%C3%A9_es_la_propiedad%3F)."
+  },
+  {
+    "titulo": "Muere Élisée Reclus",
+    "dia": 4,
+    "mes": 7,
+    "anio": 1905,
+    "texto": "Falleció en Thourout, Bélgica, Élisée Reclus, geógrafo y anarquista francés.",
+    "detalle": "Autor de una vasta obra geográfica y de una intensa militancia libertaria, colaboró con Kropotkin y participó en la Internacional. Sus ideas sobre la geografía social y la organización del territorio siguen siendo referencia.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/4_Luglio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/%C3%89lis%C3%A9e_Reclus)."
+  },
+  {
+    "titulo": "Muere Erich Mühsam",
+    "dia": 10,
+    "mes": 7,
+    "anio": 1934,
+    "texto": "Falleció en el campo de concentración de Oranienburg Erich Mühsam, escritor y anarquista alemán.",
+    "detalle": "Participó en la República de los Consejos de Baviera en 1919 y fue un destacado opositor del nazismo desde sus escritos satíricos. Fue arrestado en 1933 y asesinado por las SS en el campo de Oranienburg.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/10_Luglio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Erich_M%C3%BChsam)."
+  },
+  {
+    "titulo": "Nace Buenaventura Durruti",
+    "dia": 14,
+    "mes": 7,
+    "anio": 1896,
+    "texto": "Nació en León Buenaventura Durruti, sindicalista y revolucionario anarquista español.",
+    "detalle": "Militó en la CNT y en la FAI, formó parte de Los Solidarios y participó en la revolución social de 1936 al frente de la columna que llevó su nombre. Murió el 20 de noviembre de 1936 durante la defensa de Madrid.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/14_Luglio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Buenaventura_Durruti)."
+  },
+  {
+    "titulo": "Revolución social española",
+    "dia": 19,
+    "mes": 7,
+    "anio": 1936,
+    "texto": "Tras la derrota del golpe militar en Barcelona, comenzó la revolución social española impulsada por la CNT y la FAI.",
+    "detalle": "La clase trabajadora asaltó cuarteles, se armó y tomó fábricas, transportes y tierras, que fueron colectivizados en muchas regiones. En paralelo se formaron milicias populares para combatir a los sublevados y se inició un proceso de transformación social en la España republicana.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/19_Luglio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Revoluci%C3%B3n_social_espa%C3%B1ola_de_1936)."
+  },
+  {
+    "titulo": "Muere Néstor Majnó",
+    "dia": 25,
+    "mes": 7,
+    "anio": 1934,
+    "texto": "Falleció en París Néstor Majnó, revolucionario anarquista ucraniano y líder del Ejército Insurreccional de Ucrania.",
+    "detalle": "Durante la guerra civil ucraniana encabezó el movimiento majnovista, basado en comunas agrarias y soviets libres, y combatió sucesivamente a las tropas alemanas, a los ejércitos blancos y a los bolcheviques. Murió exiliado en París, tras años de enfermedad y persecución.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/25_Luglio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/N%C3%A9stor_Majn%C3%B3)."
+  },
+  {
+    "titulo": "Linchamiento de Frank Little",
+    "dia": 1,
+    "mes": 8,
+    "anio": 1917,
+    "texto": "Fue linchado en Butte, Montana, Frank Little, dirigente de la IWW.",
+    "detalle": "Little organizaba a los mineros del cobre en huelga y denunciaba la participación de Estados Unidos en la Primera Guerra Mundial. Fue secuestrado por un grupo armado, torturado y ahorcado en un puente; su crimen quedó impune.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/1_Agosto). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Frank_Little)."
+  },
+  {
+    "titulo": "Detenciones del Caso Bombas",
+    "dia": 14,
+    "mes": 8,
+    "anio": 2010,
+    "texto": "Allanamientos y detenciones en Santiago y Valparaíso dieron inicio al llamado Caso Bombas en Chile.",
+    "detalle": "La operación incluyó el allanamiento de la casa okupa Sacco y Vanzetti y la detención de 14 personas, entre ellas anarquistas y anticapitalistas, acusadas de asociación ilícita y ataques explosivos. Tras un largo proceso, los imputados fueron absueltos por la justicia chilena.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/14_Agosto). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Anarquismo_en_Chile)."
+  },
+  {
+    "titulo": "Primer congreso de Mujeres Libres",
+    "dia": 20,
+    "mes": 8,
+    "anio": 1937,
+    "texto": "Se inauguró en Valencia el primer congreso nacional de Mujeres Libres.",
+    "detalle": "La organización feminista y anarquista, fundada en 1936, buscaba la emancipación de las mujeres obreras y su integración en la revolución. El congreso definió sus bases y su voluntad de actuar como una fuerza autónoma dentro del movimiento libertario.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/20_Agosto). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Mujeres_Libres)."
+  },
+  {
+    "titulo": "Ejecución de Sacco y Vanzetti",
+    "dia": 23,
+    "mes": 8,
+    "anio": 1927,
+    "texto": "Fueron ejecutados en Boston los anarquistas italianos Nicola Sacco y Bartolomeo Vanzetti.",
+    "detalle": "Habían sido condenados por un asesinato cometido en 1920 en un juicio plagado de prejuicios contra los inmigrantes y los anarquistas. Las protestas internacionales no impidieron la ejecución; en 1977 el gobernador de Massachusetts reconoció que habían sido juzgados injustamente.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/23_Agosto). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Muerte_de_Sacco_y_Vanzetti)."
+  },
+  {
+    "titulo": "Golpe de Estado en Chile",
+    "dia": 11,
+    "mes": 9,
+    "anio": 1973,
+    "texto": "Las Fuerzas Armadas de Chile derrocaron al gobierno de Salvador Allende; Augusto Pinochet instauró una dictadura militar.",
+    "detalle": "El golpe incluyó el bombardeo del Palacio de La Moneda y la clausura del Congreso, y dio inicio a una dictadura que duró hasta 1990, con violaciones sistemáticas de los derechos humanos. Allende murió el mismo día en La Moneda.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/11_Settembre_%28effemeridi%29). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Golpe_de_Estado_en_Chile_de_1973)."
+  },
+  {
+    "titulo": "Muere Claudia López Benaiges",
+    "dia": 12,
+    "mes": 9,
+    "anio": 1998,
+    "texto": "Murió Claudia López Benaiges, estudiante y bailarina anarquista chilena, herida la noche anterior por Carabineros.",
+    "detalle": "Durante una protesta en la población La Pincoya por el 25.º aniversario del golpe de Estado, Carabineros disparó contra los manifestantes y la hirió en el tórax. Falleció al día siguiente; su caso se convirtió en símbolo de la represión policial y de la memoria libertaria chilena.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Claudia_L%C3%B3pez_Benaiges)."
+  },
+  {
+    "titulo": "Internacional de Saint-Imier",
+    "dia": 15,
+    "mes": 9,
+    "anio": 1872,
+    "texto": "En Saint-Imier (Suiza), las federaciones antiautoritarias expulsadas de la Primera Internacional fundaron la Internacional de Saint-Imier.",
+    "detalle": "El congreso reunió a delegados bakuninistas de varios países, opuestos al centralismo del Consejo General de Marx, y defendió el federalismo, la acción directa y la abolición del Estado. La organización se disolvió a finales de la década de 1870.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/15_Settembre). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Internacional_de_Saint-Imier)."
+  },
+  {
+    "titulo": "Nace Ricardo Flores Magón",
+    "dia": 16,
+    "mes": 9,
+    "anio": 1873,
+    "texto": "Nació en Oaxaca Ricardo Flores Magón, periodista, escritor y revolucionario anarquista mexicano.",
+    "detalle": "Fundó el periódico Regeneración y el Partido Liberal Mexicano, que en 1906 publicó un programa de reformas sociales y de tierra; más tarde adoptó posiciones anarquistas. Murió en prisión en Estados Unidos en 1922. Anarcopedia data su nacimiento en 1874; aquí se sigue la fecha de 1873, aceptada por la Wikipedia y la mayoría de las fuentes.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/16_Settembre). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Ricardo_Flores_Mag%C3%B3n)."
+  },
+  {
+    "titulo": "Fundación de la Federación Anarquista Italiana",
+    "dia": 19,
+    "mes": 9,
+    "anio": 1945,
+    "texto": "Concluyó en Carrara el congreso fundacional de la Federación Anarquista Italiana (FAI).",
+    "detalle": "El congreso, celebrado entre el 15 y el 19 de septiembre, reunió a grupos anarquistas de toda Italia tras la caída del fascismo. La FAI se constituyó como organización federal y de acción directa, con fuerte arraigo en el movimiento obrero italiano.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/19_Settembre). Contrastado con [Wikipedia en italiano](https://it.wikipedia.org/wiki/Federazione_Anarchica_Italiana)."
+  },
+  {
+    "titulo": "Muere Rudolf Rocker",
+    "dia": 19,
+    "mes": 9,
+    "anio": 1958,
+    "texto": "Falleció cerca de Nueva York Rudolf Rocker, anarcosindicalista y escritor alemán.",
+    "detalle": "Tras su militancia en Londres y su exilio en Estados Unidos, dedicó sus últimos años a la reflexión y a la organización del movimiento anarquista. Sus escritos sobre anarcosindicalismo, nacionalismo y cultura influyeron en el pensamiento libertario del siglo XX.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/19_Settembre). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Rudolf_Rocker)."
+  },
+  {
+    "titulo": "Ejecución de Francisco Ferrer Guardia",
+    "dia": 13,
+    "mes": 10,
+    "anio": 1909,
+    "texto": "Fue fusilado en Barcelona Francisco Ferrer Guardia, pedagogo y anarquista fundador de la Escuela Moderna.",
+    "detalle": "Ferrer fue condenado a muerte por un consejo de guerra que lo acusó de instigar la Semana Trágica de Barcelona, pese a la falta de pruebas. Su ejecución provocó protestas internacionales y lo convirtió en un símbolo de la educación racionalista y del anarquismo español.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/13_Ottobre). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Francisco_Ferrer_Guardia)."
+  },
+  {
+    "titulo": "Fundación de la CNT",
+    "dia": 1,
+    "mes": 11,
+    "anio": 1910,
+    "texto": "Se fundó en Barcelona la Confederación Nacional del Trabajo (CNT), sindicato anarcosindicalista español.",
+    "detalle": "La CNT nació en el congreso de Solidaridad Obrera y adoptó los principios de acción directa, federalismo y autogestión obrera. Se convirtió en la principal organización del movimiento libertario español y tuvo un papel central en la revolución de 1936.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/1_Novembre). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Confederaci%C3%B3n_Nacional_del_Trabajo)."
+  },
+  {
+    "titulo": "Federica Montseny, primera mujer ministra de España",
+    "dia": 4,
+    "mes": 11,
+    "anio": 1936,
+    "texto": "Federica Montseny asumió el Ministerio de Sanidad, convirtiéndose en la primera mujer ministra de España.",
+    "detalle": "Su nombramiento se produjo al incorporarse cuatro dirigentes de la CNT al gobierno de la República, entre ellos Juan García Oliver, Juan Peiró y Juan López Sánchez. Montseny impulsó medidas de salud pública y proyectos de ley sobre el aborto y la protección de la infancia.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/4_Novembre). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Federica_Montseny)."
+  },
+  {
     "titulo": "Ejecución de los mártires de Chicago",
     "dia": 11,
     "mes": 11,
     "anio": 1887,
     "texto": "Cuatro anarquistas fueron ahorcados en Chicago tras el juicio por los hechos de Haymarket. Su memoria está en el origen de la conmemoración del 1.º de Mayo.",
     "detalle": "El 4 de mayo de 1886, una bomba estalló en la plaza Haymarket durante un mitin obrero por la jornada de ocho horas. La policía respondió con disparos y detuvo a varios militantes anarquistas.\n\nOcho fueron condenados en un juicio muy cuestionado y cuatro fueron ahorcados el 11 de noviembre de 1887. La fecha dio origen a la conmemoración internacional del 1.º de Mayo."
+  },
+  {
+    "titulo": "Ejecución de Joe Hill",
+    "dia": 19,
+    "mes": 11,
+    "anio": 1915,
+    "texto": "Fue fusilado en Salt Lake City Joe Hill, sindicalista de la IWW y autor de canciones de protesta.",
+    "detalle": "Nacido en Suecia como Joel Hägglund, fue condenado por un asesinato que siempre negó y que presentaba serias irregularidades. Su caso se convirtió en una causa internacional; antes de morir dejó la consigna «No lloren, organícense».\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/19_Novembre). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Joe_Hill)."
   },
   {
     "titulo": "Muere Buenaventura Durruti en Madrid",
@@ -16,19 +416,35 @@
     "detalle": "Buenaventura Durruti (1896-1936) fue uno de los fundadores de la CNT y de la Federación Anarquista Ibérica. En julio de 1936, al estallar la Guerra Civil, participó en la defensa de Barcelona y luego en el frente de Aragón.\n\nMurió el 20 de noviembre de 1936 en Madrid, en circunstancias que nunca quedaron del todo claras. Su entierro reunió a una multitud."
   },
   {
-    "titulo": "Día Internacional de los Trabajadores en memoria de los Mártires de Chicago",
-    "dia": 1,
-    "mes": 5,
-    "anio": 1886,
-    "texto": "La huelga por la jornada laboral por las 8 horas y la ejecución de los lideres sindicales."
+    "titulo": "Muere Ricardo Flores Magón",
+    "dia": 21,
+    "mes": 11,
+    "anio": 1922,
+    "texto": "Murió en la prisión federal de Leavenworth (Kansas) Ricardo Flores Magón, revolucionario anarquista mexicano.",
+    "detalle": "Cumplía condena por sus actividades revolucionarias y su muerte, atribuida a problemas de salud y a las condiciones del penal, despertó sospechas de negligencia o represalia. Sus restos fueron repatriados a México y es recordado como una figura central del anarquismo mexicano.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/21_Novembre). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Ricardo_Flores_Mag%C3%B3n)."
   },
   {
-    "titulo": "Muerte de Kôtoku Shûsui y sus 11 compañeros",
-    "dia": 24,
-    "mes": 1,
-    "anio": 1911,
-    "texto": "El 24 de Enero de 1911, doce anarquistas japoneses murieron en la horca bajo presuntos cargos de haber sido parte de una conspiración para asesinar al Emperador Meiji. Otros 12 anarquistas, entre cientos de sospechosos que fueron arrestados, recibieron cadena perpetua.",
-    "detalle": "El 24 de Enero de 1911, doce anarquistas japoneses murieron en la horca bajo presuntos cargos de haber sido parte de una conspiración para asesinar al Emperador Meiji. Otros 12 anarquistas, entre cientos de sospechosos que fueron arrestados, recibieron cadena perpetua. En realidad, jamás se pudo comprobar que tal conspiración haya existido ni mucho menos que estos doce anarquistas hayan tomado parte alguna en ella. Como se desprende de un comunicado de la Embajada Japonesa en los EEUU, publicada en el Washington Herald, publicada el 30 de Diciembre de 1910, los condenados eran ante todo llevados a la horca por ser anarquistas: “El juicio de Denjiro Kotoku y los otros acusados, ha demostrado que son anarquistas comunistas. Ellos idearon un plan secreto para asesinar el pasado Agosto al Emperador así como a los ministros de Su Majestad, con el fin de propagar sus ideas de esta manera, a la vez que se entregaban al incendio y saqueo. Estos hechos han sido establecidos por sus confesiones, por la existencia de bombas y otras pruebas”.\n\nhttps://jjmlsm.wordpress.com/2016/01/24/sobre-la-muerte-de-kotoku-shusui-y-sus-11-companeros-1911/",
-    "imagen": "assets/3.png"
+    "titulo": "Nace Errico Malatesta",
+    "dia": 4,
+    "mes": 12,
+    "anio": 1853,
+    "texto": "Nació en Santa Maria Capua Vetere Errico Malatesta, anarquista y escritor italiano, uno de los principales teóricos del anarquismo moderno.",
+    "detalle": "Militó en la Internacional, participó en la Banda del Matese y pasó años en prisión y en el exilio, entre Italia, Argentina, Estados Unidos y Gran Bretaña. Fundó y dirigió publicaciones como Umanità Nova y defendió un anarquismo comunista, revolucionario y organizador. Anarcopedia data su nacimiento el 14 de diciembre; aquí se sigue la fecha del 4 de diciembre, aceptada por la Wikipedia y la mayoría de las fuentes.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Errico_Malatesta)."
+  },
+  {
+    "titulo": "Nace Piotr Kropotkin",
+    "dia": 9,
+    "mes": 12,
+    "anio": 1842,
+    "texto": "Nació en Moscú Piotr Kropotkin, geógrafo, escritor y teórico anarquista ruso.",
+    "detalle": "Miembro de una familia aristocrática, renunció a sus privilegios y dedicó su vida a la investigación geográfica y a la militancia libertaria. Formuló el anarcocomunismo y la teoría del apoyo mutuo, y murió en 1921 en Dmitrov.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/9_Dicembre). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Piotr_Kropotkin)."
+  },
+  {
+    "titulo": "Refundación de la AIT",
+    "dia": 25,
+    "mes": 12,
+    "anio": 1922,
+    "texto": "Comenzó en Berlín el congreso que refundó la Asociación Internacional de los Trabajadores (AIT) de orientación anarcosindicalista.",
+    "detalle": "El congreso reunió a organizaciones anarcosindicalistas de varios países y se prolongó hasta el 2 de enero de 1923. La nueva AIT se presentó como continuadora de la Primera Internacional y defendió la acción directa, el federalismo y la revolución social.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/25_Dicembre). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Asociaci%C3%B3n_Internacional_de_los_Trabajadores)."
   }
 ]
