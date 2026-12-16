@@ -213,6 +213,7 @@ python3 scripts/cosecha.py --pais CL        # solo fuentes chilenas
 python3 scripts/cosecha.py --solo-anarquistas  # solo fuente o texto anarquista
 python3 scripts/cosecha.py --solo-chile     # solo fuente o texto de Chile
 python3 scripts/cosecha.py --solo-espanol   # solo textos en español
+python3 scripts/cosecha.py --regla-editorial  # anarquista y español; Chile solo en locales
 python3 scripts/cosecha.py --solo-nuevos    # oculta lo repetido
 python3 scripts/cosecha.py --stdout         # ver sin escribir archivos
 ```
@@ -256,14 +257,16 @@ corre con `PUBLICAR=1`: inserta los extractos y **publica en producción**
 `scripts/cosecha-automatica.sh` hace la cosecha y la importación sin revisión:
 
 - se queda solo con notas de **fuente anarquista** o cuyo texto tiene señales
-  anarquistas (`--solo-anarquistas`);
-- exige que la nota sea **de Chile** (fuente chilena o mención explícita de
-  Chile) y que esté **en español** (`--solo-chile --solo-espanol`);
+  anarquistas, y que estén en **español** (`--regla-editorial`);
+- exige que sea **de Chile** (fuente chilena, mención explícita de Chile o tema
+  relevante como un paro general) solo a **Noticias, Eventos y Comunicados**;
+- deja que **Lecturas y Efemérides** sean de otros contextos, siempre que sean
+  anarquistas y estén en español;
 - agrega a `datos/` un **extracto de hasta 420 caracteres** de la fuente, con
   la línea `Extracto de [medio](enlace)`;
 - no escribe texto propio ni copia el artículo completo;
-- omite `Evento` y `Efeméride`, porque necesitan lugar o fecha histórica que no
-  se pueden deducir con seguridad;
+- omite `Evento` y `Efeméride` al insertar, porque necesitan lugar o fecha
+  histórica que no se pueden deducir con seguridad;
 - es idempotente: no vuelve a insertar lo que ya está.
 
 Para publicar en la misma corrida (así está el cron):
@@ -283,7 +286,9 @@ ver qué se insertaría sin escribir nada:
 python3 scripts/importar.py --automatico --json RUTA/cola.json --solo-ver
 ```
 
-Para revisar lo ya publicado contra la regla Chile + español:
+Para revisar lo ya publicado contra la regla editorial por sección (Noticias,
+Eventos y Comunicados: Chile + español; Lecturas y Efemérides: español, y
+anárquicas si son cosechadas con `cos-`):
 
 ```bash
 python3 scripts/revisar.py                    # informe de todo el archivo

@@ -24,7 +24,7 @@ mkdir -p "$destino"
 fecha="$(date +%F)"
 base="$destino/$fecha"
 
-python3 scripts/cosecha.py --solo-anarquistas --solo-chile --solo-espanol \
+python3 scripts/cosecha.py --regla-editorial \
   --vistos "$vistos" --cache "$cache" --salida "$base"
 python3 scripts/importar.py --automatico --json "$base.json"
 

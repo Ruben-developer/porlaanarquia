@@ -628,7 +628,17 @@ TERMINOS_CHILE = {
     "providencia", "las condes", "quilicura", "renca", "conchali",
     "el bosque", "san miguel", "san joaquin", "pedro aguirre cerda",
     "pinochet", "allende", "boric", "kast", "bachelet", "pinera",
+    "los rios", "la cisterna", "kallfuko",
+    "monica caballero", "francisco solar", "nataly casanova",
+    "juan flores", "javier recabarren", "claudio valenzuela",
+    "franco contreras", "revista la brecha", "anarquismo sin adjetivos",
 }
+TERMINOS_RELEVANTES = {
+    "paro general", "huelga general", "paro nacional", "huelga nacional",
+    "paro internacional", "huelga internacional", "paro de mujeres",
+    "huelga feminista",
+}
+DESTINOS_LOCALES = {"Noticia", "Evento", "Comunicado"}
 IDIOMAS_PAIS = {"US": "en", "GB": "en", "CL": "es", "ES": "es",
                 "AR": "es", "BO": "es", "BR": "pt", "CO": "es",
                 "EC": "es", "MX": "es", "PE": "es", "PY": "es",
@@ -666,6 +676,14 @@ def detectar_chile(titulo: str, texto: str, fuente: dict) -> tuple[bool, list[st
     )
     if encontrados:
         motivos.append("menciona Chile: " + ", ".join(encontrados[:4]))
+    relevantes = sorted(
+        t for t in TERMINOS_RELEVANTES if re.search(rf"\b{re.escape(t)}\b", plano)
+    )
+    if relevantes:
+        motivos.append("tema relevante: " + ", ".join(relevantes[:3]))
+    if (re.search(r"\bmonica\b", plano)
+            and re.search(r"\bfrancisco\b", plano)):
+        motivos.append("caso Mónica y Francisco")
     return bool(motivos), motivos
 
 
@@ -1209,8 +1227,12 @@ def armar_markdown(items: list[dict], errores, vacias, args, portal_total: int) 
         f"**{cuenta['repetido']} repetidos** · **{cuenta['mismo evento']} posibles mismos eventos**"
         + (" · **solo anarquistas**" if args.solo_anarquistas else "")
         + (" · **solo Chile**" if args.solo_chile else "")
-        + (" · **solo español**" if args.solo_espanol else ""),
+        + (" · **solo español**" if args.solo_espanol else "")
+        + (" · **regla editorial**" if args.regla_editorial else ""),
         "",
+        *(["Regla editorial: todo debe estar en español y ser anarquista; Chile "
+           "solo se exige a Noticias, Eventos y Comunicados.", ""]
+          if args.regla_editorial else []),
         f"Comparado con **{portal_total} registros** del portal y con el índice "
         f"`{ruta_vistos}`. Texto completo leído en {con_texto} de {len(items)}.",
         "",
@@ -1395,6 +1417,9 @@ def main() -> int:
                         help="mostrar solo fuente o contenido relacionado con Chile")
     parser.add_argument("--solo-espanol", action="store_true",
                         help="mostrar solo textos en español")
+    parser.add_argument("--regla-editorial", action="store_true",
+                        help="anarquista y español para todo; Chile solo para "
+                             "Noticia, Evento y Comunicado")
     parser.add_argument("--stdout", action="store_true", help="imprimir el Markdown y no escribir archivos")
     args = parser.parse_args()
 
@@ -1407,6 +1432,12 @@ def main() -> int:
         items = [i for i in items if i.get("chile")]
     if args.solo_espanol:
         items = [i for i in items if i.get("espanol")]
+    if args.regla_editorial:
+        items = [
+            i for i in items
+            if i.get("anarquista") and i.get("espanol")
+            and (i.get("destino") not in DESTINOS_LOCALES or i.get("chile"))
+        ]
     portal = [preparar(r) for r in corpus_portal()]
     vistos = []
     for registro in cargar_vistos(args.vistos):

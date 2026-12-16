@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Revisa que lo publicado sea de Chile y esté en español.
+"""Revisa que lo publicado cumpla la regla editorial por sección.
+
+- Noticias, Eventos y Comunicados: de Chile o relacionadas con Chile, y en español.
+- Lecturas y Efemérides: en español; pueden ser de otros contextos.
+- Todo lo cosechado automáticamente (id `cos-`): además debe ser anarquista.
 
 Uso:
   python3 scripts/revisar.py                  # informe de todo el archivo
@@ -23,18 +27,19 @@ sys.path.insert(0, str(RAIZ / "scripts"))
 
 import importar  # noqa: E402
 
-ARCHIVOS = [
-    "noticias.json",
-    "recortes.json",
-    "comunicados.json",
-    "agenda.json",
-    "efemerides.json",
-]
+# archivo -> True si la sección exige relación con Chile
+ARCHIVOS = {
+    "noticias.json": True,
+    "recortes.json": False,
+    "comunicados.json": True,
+    "agenda.json": True,
+    "efemerides.json": False,
+}
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Audita el contenido publicado: Chile y español.")
+        description="Audita el contenido publicado según la regla editorial.")
     parser.add_argument("--aplicar", action="store_true",
                         help="eliminar los registros que no cumplen")
     parser.add_argument("--solo-nuevos", action="store_true",
@@ -44,12 +49,13 @@ def main() -> int:
     args = parser.parse_args()
 
     fuentes = importar.fuentes_de()
+    tipos = importar.tipos_de_fuente()
     informe: dict[str, list[dict]] = {}
     cambios: dict[str, tuple[Path, str, list[dict]]] = {}
     revisados = 0
     fuera_total = 0
 
-    for archivo in ARCHIVOS:
+    for archivo, exige_chile in ARCHIVOS.items():
         ruta = RAIZ / "datos" / archivo
         datos = importar.leer_json(ruta)
         quedan, fuera = [], []
@@ -58,22 +64,32 @@ def main() -> int:
                 quedan.append(registro)
                 continue
             revisados += 1
-            chile, motivos_chile = importar.es_chile(registro, fuentes)
-            espanol, motivo_idioma = importar.es_espanol(registro, fuentes)
-            if chile and espanol:
-                quedan.append(registro)
-                continue
             motivos = []
-            if not chile:
-                motivos.append("no es de Chile")
+            motivos_chile: list[str] = []
+            motivo_idioma = ""
+            if exige_chile:
+                chile, motivos_chile = importar.es_chile(registro, fuentes)
+                if not chile:
+                    motivos.append("no es de Chile")
+            espanol, motivo_idioma = importar.es_espanol(registro, fuentes)
             if not espanol:
                 motivos.append("no está en español")
+            if str(registro.get("id", "")).startswith("cos-"):
+                anarquista, motivos_anar = importar.es_anarquista(registro, tipos)
+                if not anarquista:
+                    motivos.append("no es anarquista")
+            else:
+                motivos_anar = []
+            if not motivos:
+                quedan.append(registro)
+                continue
             fuera.append({
                 "id": registro.get("id", ""),
                 "titulo": registro.get("titulo", ""),
                 "motivos": motivos,
                 "chile": motivos_chile,
                 "idioma": motivo_idioma,
+                "anarquista": motivos_anar,
             })
         if fuera:
             informe[archivo] = fuera
@@ -82,7 +98,7 @@ def main() -> int:
             for registro in fuera:
                 print(f"  ✗ {registro['id'][:14]:14} {registro['titulo'][:72]}")
                 print(f"    - {' · '.join(registro['motivos'])}")
-                if not registro["chile"]:
+                if exige_chile and not registro["chile"]:
                     print(f"      Chile: {', '.join(registro['chile']) or 'sin señales'}")
                 print(f"      Idioma: {registro['idioma']}")
             if args.aplicar:

@@ -352,7 +352,17 @@ TERMINOS_CHILE = {
     "providencia", "las condes", "quilicura", "renca", "conchali",
     "el bosque", "san miguel", "san joaquin", "pedro aguirre cerda",
     "pinochet", "allende", "boric", "kast", "bachelet", "pinera",
+    "los rios", "la cisterna", "kallfuko",
+    "monica caballero", "francisco solar", "nataly casanova",
+    "juan flores", "javier recabarren", "claudio valenzuela",
+    "franco contreras", "revista la brecha", "anarquismo sin adjetivos",
 }
+TERMINOS_RELEVANTES = {
+    "paro general", "huelga general", "paro nacional", "huelga nacional",
+    "paro internacional", "huelga internacional", "paro de mujeres",
+    "huelga feminista",
+}
+DESTINOS_LOCALES = {"Noticia", "Evento", "Comunicado"}
 IDIOMAS_PAIS = {"US": "en", "GB": "en", "CL": "es", "ES": "es",
                 "AR": "es", "BO": "es", "BR": "pt", "CO": "es",
                 "EC": "es", "MX": "es", "PE": "es", "PY": "es",
@@ -421,6 +431,15 @@ def es_chile(item: dict, fuentes: dict[str, dict]) -> tuple[bool, list[str]]:
     )
     if encontrados:
         motivos.append("menciona Chile: " + ", ".join(encontrados[:4]))
+    relevantes = sorted(
+        t for t in TERMINOS_RELEVANTES
+        if re.search(rf"\b{re.escape(t)}\b", plano)
+    )
+    if relevantes:
+        motivos.append("tema relevante: " + ", ".join(relevantes[:3]))
+    if (re.search(r"\bmonica\b", plano)
+            and re.search(r"\bfrancisco\b", plano)):
+        motivos.append("caso Mónica y Francisco")
     return bool(motivos), motivos
 
 
@@ -456,9 +475,13 @@ def es_anarquista(item: dict, tipos: dict[str, str]) -> tuple[bool, list[str]]:
         return bool(item["anarquista"]), item.get("senales_anarquistas", [])
     motivos = []
     tipo = tipos.get(item.get("fuente", ""), "")
+    texto = texto_de(item)
+    if tipo not in TIPOS_ANARQUISTAS:
+        enlace_fuente = re.search(r"Extracto de \[([^\]]+)\]", texto)
+        if enlace_fuente:
+            tipo = tipos.get(enlace_fuente.group(1).strip(), tipo)
     if tipo in TIPOS_ANARQUISTAS:
         motivos.append(f"fuente {tipo}")
-    texto = f"{item.get('titulo', '')} {item.get('extracto', '')}"
     tokens = set(re.findall(r"[a-z0-9]+", clave(texto)))
     fuertes = sorted(tokens & TERMINOS_FUERTES)
     afines = sorted(tokens & TERMINOS_AFINES)
@@ -666,14 +689,15 @@ def automatico(args) -> int:
         if not anarquista:
             omitidos["no anarquista"] = omitidos.get("no anarquista", 0) + 1
             continue
-        chile, _ = es_chile(item, fuentes)
-        if not chile:
-            omitidos["no es de Chile"] = omitidos.get("no es de Chile", 0) + 1
-            continue
         espanol, _ = es_espanol(item, fuentes)
         if not espanol:
             omitidos["no está en español"] = omitidos.get("no está en español", 0) + 1
             continue
+        if item.get("destino") in DESTINOS_LOCALES:
+            chile, _ = es_chile(item, fuentes)
+            if not chile:
+                omitidos["no es de Chile"] = omitidos.get("no es de Chile", 0) + 1
+                continue
         registro, motivo = registro_automatico(item, args.max_extracto)
         if not registro:
             omitidos[motivo] = omitidos.get(motivo, 0) + 1
