@@ -607,12 +607,15 @@ def insertar(registros: list[dict], args) -> int:
     respaldo = {a: p.read_text(encoding="utf-8") for a, p in rutas.items()}
     for archivo, entradas in cambios.items():
         lista = leer_json(rutas[archivo])
+        nuevas = [e["registro"] for e in entradas if e["viejo"] is None]
         for e in entradas:
             if e["viejo"] is not None:
                 indice = lista.index(e["viejo"])
                 lista[indice] = e["registro"]
-            else:
-                lista.append(e["registro"])
+        if archivo == "recortes.json":
+            lista = nuevas + lista
+        else:
+            lista.extend(nuevas)
         escribir_json(rutas[archivo], lista)
 
     node = shutil.which("node")
