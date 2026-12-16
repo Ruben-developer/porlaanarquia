@@ -405,9 +405,16 @@ def es_chile(item: dict, fuentes: dict[str, dict]) -> tuple[bool, list[str]]:
     fuente = fuentes.get(item.get("fuente", ""), {})
     if (fuente.get("pais") or "").upper() == "CL":
         motivos.append("fuente Chile")
-    lugar = clave(item.get("lugar", ""))
-    if "chile" in lugar:
-        motivos.append("lugar Chile")
+    for campo in ("lugar", "ciudad"):
+        valor = clave(item.get(campo, ""))
+        if not valor:
+            continue
+        encontrados_lugar = sorted(
+            t for t in TERMINOS_CHILE
+            if re.search(rf"\b{re.escape(t)}\b", valor)
+        )
+        if encontrados_lugar:
+            motivos.append(f"{campo} Chile: " + ", ".join(encontrados_lugar[:3]))
     plano = clave(texto_de(item))
     encontrados = sorted(
         t for t in TERMINOS_CHILE if re.search(rf"\b{re.escape(t)}\b", plano)
