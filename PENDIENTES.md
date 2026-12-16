@@ -117,10 +117,12 @@ scripts/publicar.sh "feat: qué cambia"
       elimina lo que no sea de Chile o no esté en español, con validación y
       rollback.
 - [ ] Decidir si se purga el archivo histórico: la auditoría completa detectó
-      67 registros antiguos fuera de la regla (19 noticias, 32 lecturas,
-      5 comunicados, 7 eventos y 4 efemérides), en su mayoría material
-      internacional o de España. No se tocaron para no borrar archivo sin
-      confirmación.
+      45 registros antiguos fuera de la regla por señales automáticas (6
+      noticias, 28 lecturas, 5 comunicados, 2 eventos y 4 efemérides), en su
+      mayoría material internacional (Malatesta, Goldman, Kronstadt, etc.) o de
+      España. Algunos podrían ser Chile sin mencionarlo explícitamente (p. ej.
+      solidaridad con presos chilenos o salmoneras); hay que revisarlos antes
+      de purgar. No se tocaron para no borrar archivo sin confirmación.
 - [x] Post-revisión semiautomática: `scripts/importar.py` crea fichas desde
       las casillas marcadas, las inserta en `datos/*.json` con validación y
       rollback, y no publica. La publicación sigue manual con `publicar.sh`.
