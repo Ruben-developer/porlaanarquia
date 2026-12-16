@@ -325,13 +325,6 @@ def misma_entrada(registro: dict, otro: dict, archivo: str) -> bool:
             and registro.get("fecha") == otro.get("fecha"))
 
 
-PAISES = {
-    "CL": "Chile", "AR": "Argentina", "BO": "Bolivia", "BR": "Brasil",
-    "CO": "Colombia", "EC": "Ecuador", "ES": "España", "FR": "Francia",
-    "GB": "Reino Unido", "IT": "Italia", "MX": "México", "PE": "Perú",
-    "PY": "Paraguay", "US": "Estados Unidos", "UY": "Uruguay",
-    "VE": "Venezuela", "DE": "Alemania",
-}
 TIPOS_ANARQUISTAS = {"anarquista", "anarcosindicalista", "archivo"}
 TERMINOS_FUERTES = {
     "anarquismo", "anarquista", "anarquistas", "anarquica", "anarquico",
@@ -344,12 +337,110 @@ TERMINOS_AFINES = {
     "antiautoritario", "antiautoritaria", "antifascista", "antifascismo",
     "fai", "fora", "asambleario", "asamblearia", "comunal", "comunalidad",
 }
+TERMINOS_CHILE = {
+    "chile", "chileno", "chilena", "chilenos", "chilenas",
+    "santiago", "valparaiso", "vina del mar", "concepcion", "temuco",
+    "valdivia", "puerto montt", "punta arenas", "arica", "iquique",
+    "antofagasta", "calama", "tocopilla", "copiapo", "la serena",
+    "coquimbo", "rancagua", "talca", "chillan", "osorno", "coyhaique",
+    "puerto aysen", "puerto natales", "wallmapu", "mapuche", "mapuches",
+    "araucania", "carabineros", "pdi", "gendarmeria", "la moneda",
+    "estallido social", "18 de octubre", "convencion constitucional",
+    "pudahuel", "maipu", "la florida", "recoleta", "independencia",
+    "san bernardo", "la pintana", "puente alto", "cerro navia", "lo espejo",
+    "estacion central", "plaza italia", "plaza dignidad", "nunoa",
+    "providencia", "las condes", "quilicura", "renca", "conchali",
+    "el bosque", "san miguel", "san joaquin", "pedro aguirre cerda",
+    "pinochet", "allende", "boric", "kast", "bachelet", "pinera",
+}
+IDIOMAS_PAIS = {"US": "en", "GB": "en", "CL": "es", "ES": "es",
+                "AR": "es", "BO": "es", "BR": "pt", "CO": "es",
+                "EC": "es", "MX": "es", "PE": "es", "PY": "es",
+                "UY": "es", "VE": "es", "FR": "fr", "IT": "it",
+                "DE": "de"}
+ES_STOPWORDS = set("""
+el la los las un una unos unas de del al a en y o u que por para con sin
+sobre entre se su sus es son fue fueron como pero mas le les lo ya muy
+tambien desde hasta cuando donde porque este esta estos estas ese esa esos
+esas hay han ha ser estar tiene tienen hace hacen contra tras durante nos
+nuestro nuestra nuestros nuestras os me te mi tu mis tus nada nadie todo
+todos toda todas otro otra otros otras mismo misma solo aqui asi ahora
+siempre nunca tampoco ademas aunque mientras luego entonces pues sino cada
+cual cuales quien quienes algo alguien algun alguna alguno algunos algunas
+mucho mucha muchos muchas poco poca pocos pocas tan tanto tanta
+""".split())
+EN_STOPWORDS = set("""
+the and of to in for with on that this from was were is are by at it its
+his her their they we you not have has had will would can could about
+after before over under between during into through out up down off again
+further then once here there when where why how all any both each few more
+most other some such nor only own same than too very just now also been
+being do does did doing if because until while against above below should
+""".split())
+
+
+def fuentes_de() -> dict[str, dict]:
+    datos = leer_json(RAIZ / "datos" / "fuentes.json")
+    return {f.get("nombre", ""): f for f in datos.get("fuentes", [])}
 
 
 def tipos_de_fuente() -> dict[str, str]:
-    datos = leer_json(RAIZ / "datos" / "fuentes.json")
-    return {f.get("nombre", ""): (f.get("tipo") or "").lower()
-            for f in datos.get("fuentes", [])}
+    return {nombre: (fuente.get("tipo") or "").lower()
+            for nombre, fuente in fuentes_de().items()}
+
+
+def texto_de(item: dict) -> str:
+    return " ".join(str(item.get(k) or "") for k in (
+        "titulo", "bajada", "cuerpo", "texto", "descripcion", "resumen",
+        "extracto", "muestra"))
+
+
+def es_chile(item: dict, fuentes: dict[str, dict]) -> tuple[bool, list[str]]:
+    """Usa la marca de la cosecha; si falta, la recalcula."""
+    if "chile" in item:
+        return bool(item["chile"]), item.get("senales_chile", [])
+    motivos = []
+    if (item.get("pais") or "").upper() == "CL":
+        motivos.append("fuente Chile")
+    fuente = fuentes.get(item.get("fuente", ""), {})
+    if (fuente.get("pais") or "").upper() == "CL":
+        motivos.append("fuente Chile")
+    lugar = clave(item.get("lugar", ""))
+    if "chile" in lugar:
+        motivos.append("lugar Chile")
+    plano = clave(texto_de(item))
+    encontrados = sorted(
+        t for t in TERMINOS_CHILE if re.search(rf"\b{re.escape(t)}\b", plano)
+    )
+    if encontrados:
+        motivos.append("menciona Chile: " + ", ".join(encontrados[:4]))
+    return bool(motivos), motivos
+
+
+def es_espanol(item: dict, fuentes: dict[str, dict]) -> tuple[bool, str]:
+    """Usa la marca de la cosecha; si falta, la recalcula."""
+    if "espanol" in item:
+        return bool(item["espanol"]), item.get("senal_idioma", "")
+    tokens = re.findall(r"[a-z0-9]+", clave(texto_de(item)))
+    es = sum(1 for t in tokens if t in ES_STOPWORDS)
+    en = sum(1 for t in tokens if t in EN_STOPWORDS)
+    if es >= 3 and es > en:
+        return True, f"español ({es} señales)"
+    if en >= 3 and en > es:
+        return False, f"inglés ({en} señales)"
+    if es and not en:
+        return True, f"español ({es} señales)"
+    if en and not es:
+        return False, f"inglés ({en} señales)"
+    fuente = fuentes.get(item.get("fuente", ""), {})
+    idioma = (item.get("idioma") or fuente.get("idioma")
+              or IDIOMAS_PAIS.get((item.get("pais") or "").upper())
+              or IDIOMAS_PAIS.get((fuente.get("pais") or "").upper()))
+    if not idioma:
+        lugar = clave(item.get("lugar", ""))
+        idioma = "en" if any(x in lugar for x in (
+            "estados unidos", "reino unido", "inglaterra", "eeuu")) else "es"
+    return idioma == "es", f"idioma de la fuente ({idioma})"
 
 
 def es_anarquista(item: dict, tipos: dict[str, str]) -> tuple[bool, list[str]]:
@@ -427,7 +518,7 @@ def registro_automatico(item: dict, max_extracto: int) -> tuple[dict | None, str
         registro.update({
             "categoria": item.get("categoria") or "Actualidad",
             "fecha": item.get("fecha", ""),
-            "lugar": PAISES.get(item.get("pais", ""), "Internacional"),
+            "lugar": "Chile",
             "bajada": primera_frase(extracto),
             "cuerpo": con_fuente(extracto, fuente, enlace, "Extracto de"),
         })
@@ -555,6 +646,7 @@ def automatico(args) -> int:
         return 1
     datos = leer_json(args.json)
     items = datos.get("items", datos) if isinstance(datos, dict) else datos
+    fuentes = fuentes_de()
     tipos = tipos_de_fuente()
 
     registros = []
@@ -566,6 +658,14 @@ def automatico(args) -> int:
         anarquista, _ = es_anarquista(item, tipos)
         if not anarquista:
             omitidos["no anarquista"] = omitidos.get("no anarquista", 0) + 1
+            continue
+        chile, _ = es_chile(item, fuentes)
+        if not chile:
+            omitidos["no es de Chile"] = omitidos.get("no es de Chile", 0) + 1
+            continue
+        espanol, _ = es_espanol(item, fuentes)
+        if not espanol:
+            omitidos["no está en español"] = omitidos.get("no está en español", 0) + 1
             continue
         registro, motivo = registro_automatico(item, args.max_extracto)
         if not registro:
