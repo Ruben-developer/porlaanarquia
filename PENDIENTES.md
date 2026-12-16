@@ -106,23 +106,27 @@ scripts/publicar.sh "feat: qué cambia"
 - [x] Destino diario local: crons instalados a las 08:10 (bandeja) y 08:30
       (cosecha automática), con registro en `~/.local/state/porlaanarquia/`.
       El Action público de la bandeja sigue activo; ninguno publica solo.
-- [x] Modo automático sin revisión: `scripts/cosecha-automatica.sh` filtra
-      fuente o texto anarquista, exige relación con Chile y español, inserta
-      solo un extracto con crédito y enlace, omite Evento/Efeméride y valida
-      con rollback. `PUBLICAR=1` publica en la misma corrida (activado en cron).
+- [x] Modo automático sin revisión: `scripts/cosecha-automatica.sh` exige
+      fuente o texto anarquista y español para todo, y relación con Chile solo
+      a Noticias, Eventos y Comunicados (`--regla-editorial`); inserta solo un
+      extracto con crédito y enlace, omite Evento/Efeméride y valida con
+      rollback. `PUBLICAR=1` publica en la misma corrida (activado en cron).
 - [x] Limpieza de lo cosechado que no cumplía Chile + español: se eliminaron
-      10 noticias y 4 lecturas (CNT/España y CrimethInc./inglés) y quedaron
-      la editorial de El Sol Ácrata y el comunicado de Solidaridad Obrera.
+      10 noticias (CNT/España y CrimethInc./inglés); las 4 lecturas españolas
+      anarquistas se restauraron al aclarar que Lecturas y Efemérides pueden
+      ser internacionales. Quedaron la editorial de El Sol Ácrata y el
+      comunicado de Solidaridad Obrera.
+- [x] Regla editorial por secciones aplicada en `cosecha.py`, `importar.py` y
+      `revisar.py`: Noticias, Eventos y Comunicados exigen Chile (o tema
+      relevante) y español; Lecturas y Efemérides solo exigen español (y
+      anarquismo si son cosechadas con `cos-`).
+- [x] Archivo histórico revisado bajo la regla por secciones: se eliminaron
+      los dos locales claramente no chilenos (comunicado de la Federación
+      Anarquista de Turín y evento de Montevideo/Uruguay) y se conservó todo el
+      archivo internacional de Lecturas y Efemérides en español. La auditoría
+      actual no detecta registros fuera de la regla.
 - [x] Auditoría reutilizable: `scripts/revisar.py` informa y, con `--aplicar`,
-      elimina lo que no sea de Chile o no esté en español, con validación y
-      rollback.
-- [ ] Decidir si se purga el archivo histórico: la auditoría completa detectó
-      45 registros antiguos fuera de la regla por señales automáticas (6
-      noticias, 28 lecturas, 5 comunicados, 2 eventos y 4 efemérides), en su
-      mayoría material internacional (Malatesta, Goldman, Kronstadt, etc.) o de
-      España. Algunos podrían ser Chile sin mencionarlo explícitamente (p. ej.
-      solidaridad con presos chilenos o salmoneras); hay que revisarlos antes
-      de purgar. No se tocaron para no borrar archivo sin confirmación.
+      elimina lo que no cumpla la regla por sección, con validación y rollback.
 - [x] Post-revisión semiautomática: `scripts/importar.py` crea fichas desde
       las casillas marcadas, las inserta en `datos/*.json` con validación y
       rollback, y no publica. La publicación sigue manual con `publicar.sh`.
