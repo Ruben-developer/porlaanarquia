@@ -154,7 +154,7 @@ scripts/publicar.sh "feat: qué cambia"
       `~/.local/state/porlaanarquia/telegram-estado.json`.
 - [x] Instrucciones por chat autorizado: `/ayuda`, `/estado`, `/nuevo`, `/hoy`,
       `/secciones`, `/activar`, `/desactivar`, `/pausar` y `/reanudar`.
-- [x] Cron instalado: boletín diario a las 09:00 (después de la cosecha) y
+- [x] Cron instalado: boletín diario a las 13:00 y
       escucha de instrucciones cada 2 minutos, con registro en
       `~/.local/state/porlaanarquia/telegram.log`.
 - [ ] Revisar durante unos días el boletín real y ajustar longitud o frecuencia
