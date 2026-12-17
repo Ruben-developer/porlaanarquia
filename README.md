@@ -368,11 +368,11 @@ python3 scripts/telegram.py enviar --simular   # muestra el boletín sin enviarl
 Cron instalado:
 
 ```cron
-0 9 * * * cd ~/Repositorios/porlaanarquia && python3 -B scripts/telegram.py enviar >> ~/.local/state/porlaanarquia/telegram.log 2>&1
+0 13 * * * cd ~/Repositorios/porlaanarquia && python3 -B scripts/telegram.py enviar >> ~/.local/state/porlaanarquia/telegram.log 2>&1
 */2 * * * * cd ~/Repositorios/porlaanarquia && python3 -B scripts/telegram.py escuchar >> ~/.local/state/porlaanarquia/telegram.log 2>&1
 ```
 
-- `enviar` (09:00, después de la cosecha de las 08:30) manda las fichas nuevas
+- `enviar` (13:00, todos los días) manda las fichas nuevas
   y las efemérides del día; si no hay nada nuevo, no envía mensaje.
 - `escuchar` (cada 2 minutos) revisa instrucciones pendientes del chat
   autorizado; cualquier otro chat se ignora.
