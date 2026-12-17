@@ -145,6 +145,21 @@ scripts/publicar.sh "feat: qué cambia"
 - [ ] (Opcional) Resumen de una línea por titular con un modelo local pequeño;
       hoy el filtro es por fuente y palabras, sin IA, para que sea predecible.
 
+## Bot de Telegram
+
+- [x] Bot `scripts/telegram.py` (sin dependencias ni IA): detecta fichas nuevas
+      por sección en `datos/*.json`, envía un boletín breve con enlaces y
+      créditos, incluye las efemérides del día y no repite lo ya enviado.
+      Credenciales en `~/.config/porlaanarquia/` (fuera de git) y estado en
+      `~/.local/state/porlaanarquia/telegram-estado.json`.
+- [x] Instrucciones por chat autorizado: `/ayuda`, `/estado`, `/nuevo`, `/hoy`,
+      `/secciones`, `/activar`, `/desactivar`, `/pausar` y `/reanudar`.
+- [x] Cron instalado: boletín diario a las 09:00 (después de la cosecha) y
+      escucha de instrucciones cada 2 minutos, con registro en
+      `~/.local/state/porlaanarquia/telegram.log`.
+- [ ] Revisar durante unos días el boletín real y ajustar longitud o frecuencia
+      si hiciera falta.
+
 ## Después
 
 - [ ] Desactivar Web Analytics en Cloudflare: el CSP bloquea su script y deja
