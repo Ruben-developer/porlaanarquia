@@ -22,6 +22,7 @@ Sitio publicado: **https://porlaanarquia.antarquia.cl/**
 - `scripts/cosecha-diaria.sh` — guarda la cosecha clasificada en la bóveda local.
 - `scripts/cosecha-automatica.sh` — cosecha, filtra lo anarquista e inserta extractos en `datos/`.
 - `scripts/importar.py` — convierte la cola revisada en fichas y las inserta en `datos/`.
+- `scripts/telegram.py` — bot de Telegram: envía solo lo nuevo por sección y atiende instrucciones (sin dependencias ni IA).
 - `datos/fuentes.json` — lista de medios y palabras clave de la bandeja.
 - `favicon.svg` — sello de la publicación.
 - `assets/portada-la-protesta.jpg` — imagen de portada.
@@ -340,6 +341,52 @@ mecánico se automatiza:
 
 El importador no copia el artículo completo: añade al cuerpo una línea
 `Fuente: [medio](enlace)` y deja el texto editorial en tus manos.
+
+## Bot de Telegram
+
+`scripts/telegram.py` avisa por Telegram **solo lo nuevo** publicado en
+`datos/*.json`, en un boletín breve y separado por sección: Lecturas, Eventos,
+Efemérides, Noticias y Comunicados. También incluye las efemérides del día una
+vez al día y atiende instrucciones por chat. No usa IA ni dependencias externas.
+
+Configuración fuera de git (permisos `600`):
+
+- `~/.config/porlaanarquia/telegram.token` — token del bot.
+- `~/.config/porlaanarquia/telegram.chat_id` — chat autorizado.
+- Alternativa por entorno: `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`.
+
+El estado de lo ya enviado queda en
+`~/.local/state/porlaanarquia/telegram-estado.json`. La primera vez hay que
+marcar lo actual como visto para no reenviar todo el archivo:
+
+```bash
+python3 scripts/telegram.py inicializar
+python3 scripts/telegram.py estado
+python3 scripts/telegram.py enviar --simular   # muestra el boletín sin enviarlo
+```
+
+Cron instalado:
+
+```cron
+0 9 * * * cd ~/Repositorios/porlaanarquia && python3 -B scripts/telegram.py enviar >> ~/.local/state/porlaanarquia/telegram.log 2>&1
+*/2 * * * * cd ~/Repositorios/porlaanarquia && python3 -B scripts/telegram.py escuchar >> ~/.local/state/porlaanarquia/telegram.log 2>&1
+```
+
+- `enviar` (09:00, después de la cosecha de las 08:30) manda las fichas nuevas
+  y las efemérides del día; si no hay nada nuevo, no envía mensaje.
+- `escuchar` (cada 2 minutos) revisa instrucciones pendientes del chat
+  autorizado; cualquier otro chat se ignora.
+- Los eventos nuevos que ya pasaron se marcan como vistos sin enviarse.
+- Se pueden desactivar secciones o pausar el boletín desde el mismo chat.
+
+Instrucciones del bot:
+
+- `/ayuda` — lista de comandos.
+- `/estado` — resumen y novedades pendientes.
+- `/nuevo` — enviar ahora las novedades pendientes.
+- `/hoy` — efemérides de hoy.
+- `/secciones`, `/activar <sección>`, `/desactivar <sección>`.
+- `/pausar`, `/reanudar`.
 
 ## Ver en local
 
