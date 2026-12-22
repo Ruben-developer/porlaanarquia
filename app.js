@@ -497,7 +497,7 @@ function renderZarpazo() {
         <img src="${esc(z.portada)}" alt="Portada de ${esc(titulo)}" width="1320" height="2040" loading="lazy">
       </button>` : ''}
       <div class="zarp-info">
-        <span class="kick">Pasquín de crítica anárquica</span>
+        <span class="kick">Suplemento de Por la Anarquía</span>
         <h3><button type="button" data-openzarp="${esc(z.id)}">${esc(titulo)}</button></h3>
         <p class="meta">${zarpMeta(z)}</p>
         ${z.desc ? `<div class="zarp-desc body">${z.desc}</div>` : ''}
@@ -507,22 +507,22 @@ function renderZarpazo() {
         </div>
       </div>
     </article>`;
-  }).join('') : '<p class="empty">Todavía no hay suplementos publicados.</p>';
+  }).join('') : '<p class="empty">Todavía no hay números de Zarpazo publicados.</p>';
 }
 
 function renderZarpazoLeer() {
   const z = ZARPAZO.find(x => x.id === S.openZarp);
   const box = $('#zarpReader');
   if (!z) {
-    box.innerHTML = `<p class="empty">Ese suplemento ya no está disponible.</p>
-      <p style="text-align:center"><button class="linkbtn" type="button" data-gozarp>Volver al suplemento</button></p>`;
+    box.innerHTML = `<p class="empty">Ese número de Zarpazo ya no está disponible.</p>
+      <p style="text-align:center"><button class="linkbtn" type="button" data-gozarp>Volver a Zarpazo</button></p>`;
     return;
   }
   const titulo = zarpTitulo(z), total = z.paginas.length;
   box.innerHTML = `
-    <button class="linkbtn back" type="button" data-gozarp>Volver al suplemento</button>
+    <button class="linkbtn back" type="button" data-gozarp>Volver a Zarpazo</button>
     <header class="zarp-head">
-      <span class="kick">Pasquín de crítica anárquica</span>
+      <span class="kick">Suplemento de Por la Anarquía</span>
       <h2>${esc(titulo)}</h2>
       <p class="meta">${zarpMeta(z)}</p>
       ${z.desc ? `<div class="zarp-desc body">${z.desc}</div>` : ''}

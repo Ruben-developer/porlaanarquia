@@ -36,6 +36,8 @@ Dominio final: `porlaanarquia.antarquia.cl`
 - [x] Portada con «Últimas noticias» bajo el grabado, «Del archivo», eventos del mes y efeméride.
 - [x] **Recortes → Lecturas** y **Agenda → Eventos** en la interfaz, conservando rutas y archivos.
 - [x] **Publicación en un paso**: `scripts/publicar.sh` valida, abre el PR, espera el CI, mergea y verifica el deploy de Workers.
+- [x] **Publicación separada de la cosecha**: `scripts/publicar-cosecha.sh` aplica solo los cambios de `datos/` sobre `origin/main` en un worktree temporal; el cron con `PUBLICAR=1` ya no arrastra `develop` ni Zarpazo.
+- [x] `publicar.sh` sincroniza `develop` con `origin/develop` antes de subir y la deja al día al terminar (corrige el `non-fast-forward` del cron).
 - [x] **Sincronización automática** `main → develop` y CI también en `main` (commits de Pages CMS).
 - [x] **Bandeja de prensa** sin IA: `scripts/bandeja.py` lee RSS/Atom de `datos/fuentes.json`; versión local y Action diario.
 
@@ -60,9 +62,9 @@ Dominio final: `porlaanarquia.antarquia.cl`
       efeméride y se agregó la actividad «Comedor Vegano»; los commits del CMS
       (`b121380`, `b3d6779`, `ed4bd33`, `7125ba6`) y el deploy salieron bien.
 
-## Suplemento (Zarpazo)
+## Zarpazo (suplemento)
 
-- [x] Colección `datos/zarpazo.json` y sección **Suplemento** (`/zarpazo`) con
+- [x] Colección `datos/zarpazo.json` y sección **Zarpazo** (`/zarpazo`) con
       la lista de números (`Zarpazo · N°0 · AGUA`), portada, Leer y Abrir PDF.
 - [x] Lector de páginas WebP generadas desde el PDF, con enlaces a la imagen
       completa y al PDF para abrir o descargar; sin `iframe` ni visor externo.
@@ -70,10 +72,11 @@ Dominio final: `porlaanarquia.antarquia.cl`
       páginas en `assets/zarpazo/`.
 - [x] `scripts/zarpazo-paginas.sh` para generar las páginas WebP de los próximos
       números con `pdftoppm` e ImageMagick.
-- [ ] Confirmar el nombre visible de la pestaña (Suplemento / Pasquín) y el
-      lector en beta.
-- [ ] Publicar el Suplemento en producción y sumar los próximos números con el
-      mismo formato.
+- [x] Nombre visible **Zarpazo** con el descriptor «Suplemento de Por la
+      Anarquía · pasquín de crítica anárquica»; lector WebP como experiencia
+      principal y PDF como copia portable/imprimible.
+- [ ] Revisar Zarpazo en beta y dar el visto bueno para publicarlo en producción
+      (junto con los próximos números y el cambio de nombre).
 
 ## Publicado en Cloudflare Workers
 

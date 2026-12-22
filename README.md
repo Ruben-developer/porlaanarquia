@@ -8,7 +8,7 @@ Sitio publicado: **https://porlaanarquia.antarquia.cl/**
 
 ## Estructura
 
-- `index.html` — portada y secciones (noticias, lecturas, eventos, efemérides, comunicados, suplemento, contacto).
+- `index.html` — portada y secciones (noticias, lecturas, eventos, efemérides, comunicados, zarpazo, contacto).
 - `styles.css` — estética de prensa libertaria: papel envejecido, tinta negra y acento rojo, con edición diurna y nocturna.
 - `app.js` — lógica: carga los datos, filtros, búsqueda, agenda guardada y navegación por rutas reales.
 - `datos/` — contenido editable: `noticias.json`, `recortes.json`, `agenda.json`, `efemerides.json`, `comunicados.json`, `zarpazo.json` (suplementos), `portada.json` (imagen de cabecera) y `fuentes.json` (medios de la bandeja).
@@ -17,6 +17,7 @@ Sitio publicado: **https://porlaanarquia.antarquia.cl/**
 - `scripts/validar.mjs` — revisa los datos antes de publicar (`node scripts/validar.mjs`).
 - `scripts/zarpazo-paginas.sh` — genera las páginas WebP de un número de Zarpazo desde su PDF.
 - `scripts/publicar.sh` — valida, abre el PR, espera el CI y publica en un paso.
+- `scripts/publicar-cosecha.sh` — publica solo la cosecha en `datos/` sobre `main`, sin arrastrar el resto de `develop`.
 - `scripts/bandeja.py` — arma la bandeja de prensa del día desde `datos/fuentes.json` (sin dependencias ni IA).
 - `scripts/bandeja-diaria.sh` — guarda esa bandeja en la bóveda local.
 - `scripts/cosecha.py` — cosecha, clasifica y deduplica titulares (sin dependencias ni IA).
@@ -57,8 +58,8 @@ La portada se arma sola con los datos, sin tocar HTML:
 Dos nombres visibles no coinciden con los archivos internos, que se conservan
 para no romper enlaces ni el CMS: `agenda.json` se muestra como **Eventos** (con
 «agenda» como alias en el texto y la ruta `#agenda`) y `recortes.json` se
-muestra como **Lecturas** (con la ruta `#recortes`). El **Suplemento** usa la
-ruta `/zarpazo` y se edita en `datos/zarpazo.json`.
+muestra como **Lecturas** (con la ruta `#recortes`). **Zarpazo** (el suplemento
+de Por la Anarquía) usa la ruta `/zarpazo` y se edita en `datos/zarpazo.json`.
 
 ## Formato de los textos
 
@@ -141,10 +142,10 @@ Fuera del CMS se pueden copiar a mano a `assets/` y escribir la ruta. El
 validador avisa si la imagen no existe. No hay compresión automática: conviene
 subir WebP o JPG de hasta 1600 px y unos 300 KB.
 
-### Suplemento (Zarpazo)
+### Zarpazo (suplemento)
 
-La pestaña **Suplemento** reúne los números de *Zarpazo*, el pasquín de crítica
-anárquica. Cada entrada de `datos/zarpazo.json` tiene:
+La pestaña **Zarpazo** reúne los números del suplemento de Por la Anarquía, el
+pasquín de crítica anárquica. Cada entrada de `datos/zarpazo.json` tiene:
 
 - `numero` — número del pasquín (0, 1, 2…).
 - `tema` — palabra del número (`Agua`, `Fuego`…), que se muestra en mayúsculas.
@@ -174,9 +175,9 @@ Para sumar un número nuevo:
 
    El script usa `pdftoppm` e ImageMagick (`magick`) y escribe
    `zarpazo-01-fuego-1.webp`, `zarpazo-01-fuego-2.webp`, etc.
-3. Agrega la ficha en `datos/zarpazo.json` o desde Pages CMS (**Suplemento
-   (Zarpazo)**). El PDF y las páginas se suben a la librería **Zarpazo**, que
-   apunta a `assets/zarpazo/`.
+3. Agrega la ficha en `datos/zarpazo.json` o desde Pages CMS (**Zarpazo**). El
+   PDF y las páginas se suben a la librería **Zarpazo**, que apunta a
+   `assets/zarpazo/`.
 4. Corre `node scripts/validar.mjs`: comprueba que el PDF y cada imagen existan
    en el repo, que el mes sea válido y que no se repitan números ni `id`.
 
@@ -204,6 +205,12 @@ mergea; espera el deploy de Cloudflare Workers y comprueba que `develop` vuelva 
 `main`. Si algo falla, se detiene sin mergear.
 
 Con `--solo-pr` deja el PR abierto y validado, sin mergear.
+
+`publicar.sh` sincroniza `develop` con `origin/develop` antes de subir (rebase
+si hace falta) y la deja al día al terminar, para que la próxima corrida no
+quede atrasada. Para la cosecha automática conviene `scripts/publicar-cosecha.sh`:
+publica solo los cambios de `datos/` sobre `origin/main` en un worktree
+temporal, sin arrastrar lo que todavía está en beta en `develop`.
 
 Dos Actions completan el circuito:
 
@@ -295,7 +302,9 @@ resumen del feed; `--purgar-dias` controla cuánto se conserva en el índice.
 
 Los registros quedan en `~/.local/state/porlaanarquia/`. El cron de las 08:30
 corre con `PUBLICAR=1`: inserta los extractos y **publica en producción**
-(`main`). La bandeja de las 08:10 no publica.
+(`main`) solo los cambios de cosecha (`noticias.json`, `recortes.json` y
+`comunicados.json`) con `scripts/publicar-cosecha.sh`, sin incluir el resto de
+`develop`. La bandeja de las 08:10 no publica.
 
 ### Modo automático
 
@@ -444,5 +453,6 @@ Luego abrir `http://localhost:8001`.
 ## Estado
 
 El contenido vive en `datos/*.json` y se edita con Pages CMS. El archivo del
-WordPress antiguo (2016–2019) quedó migrado, el Suplemento publica *Zarpazo* y
-el correo de contacto ya es el definitivo.
+WordPress antiguo (2016–2019) quedó migrado, la sección **Zarpazo** (suplemento)
+está en beta a la espera del visto bueno y el correo de contacto ya es el
+definitivo.

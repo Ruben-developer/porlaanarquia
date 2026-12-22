@@ -365,7 +365,7 @@ content:
         description: "Déjalo vacío: se genera solo con la fecha y el título."
 
   - name: zarpazo
-    label: Suplemento (Zarpazo)
+    label: Zarpazo
     type: file
     path: datos/zarpazo.json
     format: json

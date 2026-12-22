@@ -2,8 +2,10 @@
 # Cosecha automática: se queda con fuentes o textos anarquistas y agrega a
 # datos/ solo un extracto de la fuente, con su crédito y enlace.
 #
-# No escribe texto propio y no publica por su cuenta: deja los JSON listos
-# para `scripts/publicar.sh`. Para publicar en la misma corrida:
+# No escribe texto propio: por defecto deja los JSON listos para revisarlos y
+# publicarlos con `scripts/publicar.sh`. Para publicar solo la cosecha en
+# producción (sin arrastrar el resto de develop), usa `PUBLICAR=1`; esa vía
+# llama a `scripts/publicar-cosecha.sh`:
 #
 #   PUBLICAR=1 scripts/cosecha-automatica.sh
 #
@@ -29,10 +31,10 @@ python3 scripts/cosecha.py --regla-editorial \
 python3 scripts/importar.py --automatico --json "$base.json"
 
 if [[ "${PUBLICAR:-0}" == "1" ]]; then
-  if git diff --quiet -- datos/; then
+  if git diff --quiet -- datos/noticias.json datos/recortes.json datos/comunicados.json; then
     printf 'Sin cambios en datos/: no se publica.\n'
   else
-    scripts/publicar.sh "cosecha: extractos anarquistas del $fecha"
+    scripts/publicar-cosecha.sh "cosecha: extractos anarquistas del $fecha"
   fi
 fi
 
