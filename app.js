@@ -479,9 +479,9 @@ function renderRecorte() {
     ${r.src ? `<p class="rec-src">${esc(r.src)}</p>` : ''}`;
 }
 
-/* Render: Zarpazo (suplemento). La lista abre el lector en un modal; las
-   páginas WebP se generan desde el PDF solo para el giro 3D y no se enlazan
-   como imagen descargable: el PDF es la única copia portable. */
+/* Render: Zarpazo (suplemento). La lista abre el lector en un modal que solo
+   muestra la hoja. Las páginas WebP se generan desde el PDF para el giro y no
+   se enlazan como imagen descargable: el PDF es la única copia portable. */
 const zarpTitulo = z => `Zarpazo · N°${z.numero} · ${String(z.tema || '').toUpperCase()}`;
 const zarpMeta = z => {
   const paginas = z.paginas.length;
@@ -489,7 +489,12 @@ const zarpMeta = z => {
     .filter(Boolean).map(esc).join(' · ');
 };
 
-let zarpActualId = null, zarpPagina = 0, zarpGirando = false, zarpTimer = null, zarpFoco = null, zarpTouchX = null;
+const ZARP_PLIEGUES = 6;
+const ZARP_DURACION = 700;
+const zarpSinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let zarpActualId = null, zarpPagina = 0, zarpGirando = false, zarpTimer = null, zarpFoco = null;
+let zarpSuprimirClick = false, zarpInicioToque = null;
 
 function renderZarpazo() {
   const box = $('#zarpList');
@@ -511,33 +516,49 @@ function renderZarpazo() {
       </div>
     </article>`;
   }).join('') : '<p class="empty">Todavía no hay números de Zarpazo publicados.</p>';
+
+  // Precarga de páginas: el giro no debe esperar a que bajen las imágenes.
+  ZARPAZO.forEach(z => z.paginas.forEach(src => { const im = new Image(); im.src = src; }));
 }
 
-function zarpImg(src, indice, total, titulo) {
-  return `<img src="${esc(src)}" alt="Página ${indice + 1} de ${total} de ${esc(titulo)}" width="1320" height="2040" draggable="false" loading="eager" decoding="async">`;
+function zarpPaginaImg(z, indice) {
+  return `<img src="${esc(z.paginas[indice])}" alt="" width="1320" height="2040" draggable="false" loading="eager" decoding="async">`;
 }
 
-function zarpPonerCara(cara, z, indice) {
-  const face = $(cara === 'front' ? '#zarpFront' : '#zarpBack');
-  if (!face) return;
-  const total = z.paginas.length;
-  face.innerHTML = indice >= 0 && indice < total
-    ? zarpImg(z.paginas[indice], indice, total, zarpTitulo(z))
-    : '';
+/* La hoja se arma con franjas verticales anidadas: cada una gira un poco
+   respecto de la anterior alrededor de su borde izquierdo. Así la hoja se
+   flexiona al pasar, en vez de moverse como una tabla rígida. */
+function zarpHojaHTML(z, indice) {
+  const n = ZARP_PLIEGUES;
+  let anidado = '';
+  for (let i = n - 1; i >= 0; i--) {
+    anidado = `<div class="zarp-fold"><div class="zarp-slice"><img src="${esc(z.paginas[indice])}" alt="" width="1320" height="2040" draggable="false" loading="eager" decoding="async" style="width:calc(${n * 100}% - ${n}px);left:calc(${-i * 100}% + ${i}px)"></div>${anidado}</div>`;
+  }
+  return anidado;
 }
 
-function zarpActualizarControles() {
-  const z = ZARPAZO.find(x => x.id === S.openZarp);
+function zarpPonerBase(z, indice) {
+  const base = $('#zarpBase');
+  if (!base) return;
+  base.innerHTML = indice >= 0 && indice < z.paginas.length ? zarpPaginaImg(z, indice) : '';
+}
+
+function zarpPonerHoja(z, indice) {
+  const leaf = $('#zarpLeaf');
+  if (!leaf) return;
+  leaf.innerHTML = indice >= 0 && indice < z.paginas.length ? zarpHojaHTML(z, indice) : '';
+}
+
+function zarpAnunciar(z) {
+  const estado = $('#zarpEstado');
   const total = z ? z.paginas.length : 0;
-  $('#zarpCounter').textContent = total ? `Página ${zarpPagina + 1} de ${total}` : '';
-  const bloqueado = zarpGirando;
-  $('#zarpPrev').disabled = bloqueado || zarpPagina <= 0;
-  $('#zarpNext').disabled = bloqueado || zarpPagina >= total - 1;
-  $$('#zarpDots .zarp-dot').forEach((d, i) => {
-    if (i === zarpPagina) d.setAttribute('aria-current', 'true');
-    else d.removeAttribute('aria-current');
-    d.disabled = bloqueado;
-  });
+  if (estado) estado.textContent = total ? `Página ${zarpPagina + 1} de ${total}` : '';
+}
+
+function zarpPintar(z) {
+  zarpPonerHoja(z, zarpPagina);
+  zarpPonerBase(z, zarpPagina + 1);
+  zarpAnunciar(z);
 }
 
 function renderZarpazoLeer() {
@@ -547,44 +568,28 @@ function renderZarpazoLeer() {
   clearTimeout(zarpTimer);
   zarpGirando = false;
 
-  const total = z.paginas.length;
-  $('#zarpModalTitle').textContent = zarpTitulo(z);
-  $('#zarpModalMeta').innerHTML = zarpMeta(z);
-
-  const abrirPdf = $('#zarpPdfOpen'), bajarPdf = $('#zarpPdfDown');
-  if (z.pdf) {
-    abrirPdf.href = z.pdf;
-    bajarPdf.href = z.pdf;
-    abrirPdf.hidden = false;
-    bajarPdf.hidden = false;
-  } else {
-    abrirPdf.hidden = true;
-    bajarPdf.hidden = true;
-  }
+  const modal = $('#zarpModal');
+  if (modal) modal.setAttribute('aria-label', zarpTitulo(z));
 
   const book = $('#zarpFlipbook');
-  book.classList.remove('is-flipped', 'is-girando');
-  book.style.transition = 'none';
-  if (!total) {
-    book.innerHTML = '<p class="empty">Este número todavía no tiene páginas para leer.</p>';
-    $('#zarpPrev').hidden = true;
-    $('#zarpNext').hidden = true;
-    $('#zarpDots').innerHTML = '';
-    book.style.transition = '';
-    zarpActualizarControles();
+  if (book) {
+    book.classList.remove('is-adelante', 'is-vuelta');
+    book.hidden = !z.paginas.length;
+  }
+  const leaf = $('#zarpLeaf');
+  const base = $('#zarpBase');
+  if (leaf) leaf.innerHTML = '';
+  if (base) base.innerHTML = '';
+
+  if (!z.paginas.length) {
+    zarpAnunciar(null);
+    const estado = $('#zarpEstado');
+    if (estado) estado.textContent = 'Este número todavía no tiene páginas para leer.';
     return;
   }
-  if (zarpPagina >= total) zarpPagina = 0;
-  book.innerHTML = '<div class="zarp-face back" id="zarpBack"></div><div class="zarp-face front" id="zarpFront"></div>';
-  zarpPonerCara('front', z, zarpPagina);
-  zarpPonerCara('back', z, zarpPagina + 1);
-  book.style.transition = '';
-  const hayVarias = total > 1;
-  $('#zarpPrev').hidden = !hayVarias;
-  $('#zarpNext').hidden = !hayVarias;
-  $('#zarpDots').innerHTML = hayVarias ? z.paginas.map((_, i) =>
-    `<button class="zarp-dot" type="button" data-zarppage="${i}" aria-label="Ir a la página ${i + 1}"></button>`).join('') : '';
-  zarpActualizarControles();
+  if (zarpPagina >= z.paginas.length) zarpPagina = 0;
+  zarpPintar(z);
+  z.paginas.forEach(src => { const im = new Image(); im.src = src; });
 }
 
 function zarpGirarA(destino) {
@@ -595,46 +600,42 @@ function zarpGirarA(destino) {
   if (destino < 0 || destino >= total || destino === zarpPagina) return;
 
   const book = $('#zarpFlipbook');
+  if (!book) return;
   const desde = zarpPagina;
-  const hacia = destino > desde ? 1 : -1;
-  zarpGirando = true;
-  zarpActualizarControles();
-  book.classList.add('is-girando');
-  const duracion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 30 : 780;
 
-  if (hacia > 0) {
-    zarpPonerCara('front', z, desde);
-    zarpPonerCara('back', z, destino);
-    book.style.transition = 'none';
-    book.classList.remove('is-flipped');
-    void book.offsetWidth;
-    book.style.transition = '';
-    requestAnimationFrame(() => book.classList.add('is-flipped'));
-  } else {
-    zarpPonerCara('front', z, destino);
-    zarpPonerCara('back', z, desde);
-    book.style.transition = 'none';
-    book.classList.remove('is-flipped');
-    void book.offsetWidth;
-    book.classList.add('is-flipped');
-    void book.offsetWidth;
-    book.style.transition = '';
-    requestAnimationFrame(() => book.classList.remove('is-flipped'));
+  if (zarpSinMovimiento()) {
+    zarpPagina = destino;
+    zarpPintar(z);
+    return;
   }
+
+  zarpGirando = true;
+  book.classList.remove('is-adelante', 'is-vuelta');
+  void book.offsetWidth;
+
+  if (destino > desde) {
+    // Pasa la hoja actual sobre la siguiente y la descubre al final.
+    zarpPonerHoja(z, desde);
+    zarpPonerBase(z, destino);
+    void book.offsetWidth;
+    book.classList.add('is-adelante');
+  } else {
+    // La hoja anterior vuelve desde el lomo y tapa la página actual.
+    zarpPonerBase(z, desde);
+    zarpPonerHoja(z, destino);
+    void book.offsetWidth;
+    book.classList.add('is-vuelta');
+  }
+  zarpAnunciar(z);
 
   clearTimeout(zarpTimer);
   zarpTimer = setTimeout(() => {
     zarpPagina = destino;
-    book.style.transition = 'none';
-    book.classList.remove('is-flipped');
-    zarpPonerCara('front', z, zarpPagina);
-    zarpPonerCara('back', z, zarpPagina + 1);
-    void book.offsetWidth;
-    book.style.transition = '';
-    book.classList.remove('is-girando');
+    // El contenido nuevo se pinta antes de quitar la animación para no parpadear.
+    zarpPintar(z);
+    book.classList.remove('is-adelante', 'is-vuelta');
     zarpGirando = false;
-    zarpActualizarControles();
-  }, duracion);
+  }, ZARP_DURACION + 80);
 }
 
 function zarpMover(delta) {
@@ -648,8 +649,7 @@ function abrirModalZarpazo() {
   document.body.classList.add('zarp-modal-open');
   const sheet = $('.sheet');
   if (sheet) sheet.inert = true;
-  const cerrar = modal.querySelector('.zarp-close');
-  if (cerrar) cerrar.focus({ preventScroll: true });
+  modal.focus({ preventScroll: true });
 }
 
 function cerrarModalZarpazo() {
@@ -661,6 +661,7 @@ function cerrarModalZarpazo() {
   if (sheet) sheet.inert = false;
   clearTimeout(zarpTimer);
   zarpGirando = false;
+  zarpInicioToque = null;
   if (zarpFoco && typeof zarpFoco.focus === 'function' && document.contains(zarpFoco)) {
     zarpFoco.focus({ preventScroll: true });
   }
@@ -762,10 +763,6 @@ document.addEventListener('click', e => {
   if ('gorec' in t.dataset) { S.openRec = null; return go('recortes'); }
   if (t.dataset.openzarp) { zarpFoco = t; S.openZarp = t.dataset.openzarp; return go('zarpazo-leer'); }
   if ('closezarp' in t.dataset) { S.openZarp = null; return go('zarpazo'); }
-  if ('gozarp' in t.dataset) { S.openZarp = null; return go('zarpazo'); }
-  if (t.dataset.zarp === 'prev') return zarpMover(-1);
-  if (t.dataset.zarp === 'next') return zarpMover(1);
-  if (t.dataset.zarppage !== undefined) return zarpGirarA(+t.dataset.zarppage);
   if ('close' in t.dataset) { S.open = null; renderReader(); return window.scrollTo(0, 0); }
   if (t.dataset.cat) { S.cat = t.dataset.cat; return renderNews(); }
   if (t.dataset.rec) { S.rec = t.dataset.rec; return renderRecortes(); }
@@ -801,7 +798,8 @@ $('#form').addEventListener('submit', e => {
   $('#status').textContent = 'Se abrirá tu cliente de correo con el mensaje listo para enviar.';
 });
 
-/* Lector de Zarpazo: teclado, deslizamiento y sin menú de imagen */
+/* Lector de Zarpazo: clic en las mitades de la hoja, deslizamiento, teclado y
+   sin menú de imagen. Sin controles visibles dentro del modal. */
 document.addEventListener('keydown', e => {
   const modal = $('#zarpModal');
   if (!modal || modal.hidden) return;
@@ -810,23 +808,45 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') { e.preventDefault(); return zarpMover(-1); }
 });
 const zarpStage = $('#zarpStage');
-if (zarpStage) {
-  zarpStage.addEventListener('touchstart', e => {
-    if (e.touches.length === 1) zarpTouchX = e.touches[0].clientX;
-  }, { passive: true });
-  zarpStage.addEventListener('touchend', e => {
-    if (zarpTouchX == null) return;
-    const dx = e.changedTouches[0].clientX - zarpTouchX;
-    zarpTouchX = null;
-    if (Math.abs(dx) < 45) return;
-    zarpMover(dx < 0 ? 1 : -1);
-  }, { passive: true });
-  zarpStage.addEventListener('touchcancel', () => { zarpTouchX = null; }, { passive: true });
-}
 const zarpBook = $('#zarpFlipbook');
-if (zarpBook) {
-  zarpBook.addEventListener('contextmenu', e => e.preventDefault());
-  zarpBook.addEventListener('dragstart', e => e.preventDefault());
+if (zarpStage && zarpBook) {
+  const bloquear = e => e.preventDefault();
+  zarpStage.addEventListener('contextmenu', bloquear);
+  zarpStage.addEventListener('dragstart', bloquear);
+
+  // Clic o toque: mitad izquierda retrocede, mitad derecha avanza.
+  zarpBook.addEventListener('click', e => {
+    if (zarpSuprimirClick) { zarpSuprimirClick = false; return; }
+    const r = zarpBook.getBoundingClientRect();
+    if (!r.width) return;
+    zarpMover(e.clientX - r.left < r.width / 2 ? -1 : 1);
+  });
+
+  // Deslizar en horizontal pasa de hoja; hacia abajo cierra.
+  window.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return;
+    if (!zarpStage.contains(e.target)) return;
+    zarpInicioToque = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  }, { passive: true });
+  window.addEventListener('pointerup', e => {
+    if (!zarpInicioToque || e.pointerId !== zarpInicioToque.id) return;
+    const dx = e.clientX - zarpInicioToque.x;
+    const dy = e.clientY - zarpInicioToque.y;
+    zarpInicioToque = null;
+    if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy)) {
+      zarpSuprimirClick = true;
+      setTimeout(() => { zarpSuprimirClick = false; }, 380);
+      zarpMover(dx < 0 ? 1 : -1);
+    } else if (dy >= 80 && dy > Math.abs(dx) * 1.4) {
+      zarpSuprimirClick = true;
+      setTimeout(() => { zarpSuprimirClick = false; }, 380);
+      S.openZarp = null;
+      go('zarpazo');
+    }
+  }, { passive: true });
+  window.addEventListener('pointercancel', e => {
+    if (zarpInicioToque && e.pointerId === zarpInicioToque.id) zarpInicioToque = null;
+  }, { passive: true });
 }
 const zarpList = $('#zarpList');
 if (zarpList) {

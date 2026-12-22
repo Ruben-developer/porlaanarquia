@@ -159,13 +159,16 @@ pasquín de crítica anárquica. Cada entrada de `datos/zarpazo.json` tiene:
 
 La lista muestra `Zarpazo · N°0 · AGUA`, la portada, el lugar, el mes y la
 cantidad de páginas, con **Leer** y **Abrir PDF**. **Leer** abre un modal
-(`/zarpazo-leer`) con las páginas como un libro en 3D: giro de la hoja al cambiar
-de página, botones anterior/siguiente, puntos de página, flechas del teclado y
-deslizamiento táctil. Las páginas WebP son solo la capa de render del lector: no
-se enlazan ni se ofrecen como imagen descargable, y se muestran sin marco ni
-fondo blanco. El PDF es la única copia portable, con **Abrir PDF** y
-**Descargar PDF**; no se incrusta en un `iframe` (el CSP del sitio bloquea
-`object`).
+(`/zarpazo-leer`) que contiene **solo la hoja**: sin cabecera, título, botones,
+flechas, puntos ni contador visibles. La hoja gira con bisagra en el borde
+izquierdo, se flexiona en seis franjas y proyecta sombra como papel, en vez de
+girar rígida sobre el centro. Se pasa de hoja tocando la mitad derecha o
+izquierda, deslizando el dedo o con las flechas `←` `→`; se cierra tocando
+fuera, deslizando hacia abajo, con `Esc` o con el botón Atrás del navegador. Las
+páginas WebP son solo la capa de render del lector: no se enlazan ni se ofrecen
+como imagen descargable, y se muestran sin marco ni fondo blanco. El PDF es la
+única copia portable y se abre o descarga desde la tarjeta de la lista (**Abrir
+PDF**); no se incrusta en un `iframe` (el CSP del sitio bloquea `object`).
 
 Para sumar un número nuevo:
 

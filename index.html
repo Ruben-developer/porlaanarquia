@@ -201,33 +201,17 @@
   <div class="after"></div>
 </div>
 
-<!-- Lector de Zarpazo: modal con páginas en 3D -->
-<div class="zarp-modal" id="zarpModal" role="dialog" aria-modal="true" aria-labelledby="zarpModalTitle" hidden>
+<!-- Lector de Zarpazo: modal con solo la hoja, nada más -->
+<div class="zarp-modal" id="zarpModal" role="dialog" aria-modal="true" aria-label="Lector de Zarpazo" aria-describedby="zarpHint" tabindex="-1" hidden>
   <button class="zarp-backdrop" type="button" data-closezarp tabindex="-1" aria-label="Cerrar lector de Zarpazo"></button>
-  <div class="zarp-modal-panel">
-    <div class="zarp-modal-head">
-      <div class="zarp-modal-title">
-        <span class="kick">Suplemento de Por la Anarquía</span>
-        <h2 id="zarpModalTitle">Zarpazo</h2>
-        <p class="meta" id="zarpModalMeta"></p>
-      </div>
-      <div class="zarp-modal-tools">
-        <a class="btn alt" id="zarpPdfOpen" href="/zarpazo" target="_blank" rel="noopener" hidden>Abrir PDF</a>
-        <a class="btn" id="zarpPdfDown" href="/zarpazo" download hidden>Descargar PDF</a>
-        <button class="zarp-close" type="button" data-closezarp aria-label="Cerrar">×</button>
-      </div>
-    </div>
-    <div class="zarp-stage" id="zarpStage">
-      <button class="zarp-nav" id="zarpPrev" type="button" data-zarp="prev" aria-label="Página anterior">‹</button>
-      <div class="zarp-flipbook" id="zarpFlipbook"></div>
-      <button class="zarp-nav" id="zarpNext" type="button" data-zarp="next" aria-label="Página siguiente">›</button>
-    </div>
-    <div class="zarp-modal-foot">
-      <span class="zarp-counter" id="zarpCounter"></span>
-      <div class="zarp-dots" id="zarpDots" role="group" aria-label="Páginas"></div>
-      <span class="zarp-hint">Flechas ← → o desliza</span>
+  <div class="zarp-stage" id="zarpStage">
+    <div class="zarp-flipbook" id="zarpFlipbook">
+      <div class="zarp-base" id="zarpBase" aria-hidden="true"></div>
+      <div class="zarp-leaf" id="zarpLeaf" aria-hidden="true"></div>
     </div>
   </div>
+  <p class="sr-only" id="zarpHint">Usa las flechas izquierda y derecha del teclado o desliza para pasar de hoja. Toca la mitad izquierda o derecha de la hoja para retroceder o avanzar. Escape o tocar fuera cierra.</p>
+  <p class="sr-only" id="zarpEstado" role="status" aria-live="polite"></p>
 </div>
 
 <script src="markdown.js"></script>
