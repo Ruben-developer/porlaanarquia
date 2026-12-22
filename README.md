@@ -12,10 +12,9 @@ Sitio publicado: **https://porlaanarquia.antarquia.cl/**
 - `styles.css` — estética de prensa libertaria: papel envejecido, tinta negra y acento rojo, con edición diurna y nocturna.
 - `app.js` — lógica: carga los datos, filtros, búsqueda, agenda guardada y navegación por rutas reales.
 - `datos/` — contenido editable: `noticias.json`, `recortes.json`, `agenda.json`, `efemerides.json`, `comunicados.json`, `zarpazo.json` (suplementos), `portada.json` (imagen de cabecera) y `fuentes.json` (medios de la bandeja).
-- `assets/` — portada de la cabecera, fuentes autoalojadas e imágenes subidas desde el CMS. Los PDF y páginas de Zarpazo viven en `assets/zarpazo/`.
+- `assets/` — portada de la cabecera, fuentes autoalojadas e imágenes subidas desde el CMS. Los PDF de Zarpazo viven en `assets/zarpazo/` y el lector de PDF (pdf.js, licencia Apache 2.0) en `assets/pdf/`.
 - `.pages.yml` — configuración de Pages CMS para editar los JSON con formularios.
 - `scripts/validar.mjs` — revisa los datos antes de publicar (`node scripts/validar.mjs`).
-- `scripts/zarpazo-paginas.sh` — genera las páginas WebP de un número de Zarpazo desde su PDF.
 - `scripts/publicar.sh` — valida, abre el PR, espera el CI y publica en un paso.
 - `scripts/publicar-cosecha.sh` — publica solo la cosecha en `datos/` sobre `main`, sin arrastrar el resto de `develop`.
 - `scripts/bandeja.py` — arma la bandeja de prensa del día desde `datos/fuentes.json` (sin dependencias ni IA).
@@ -152,41 +151,33 @@ pasquín de crítica anárquica. Cada entrada de `datos/zarpazo.json` tiene:
 - `fecha` — mes de publicación en formato `AAAA-MM`.
 - `lugar` — ciudad o comuna (opcional).
 - `pdf` — ruta al PDF dentro de `assets/zarpazo/`.
-- `paginas` — lista ordenada de imágenes WebP, una por página del PDF.
-- `portada` — miniatura de la lista (opcional; si falta, se usa la primera página).
 - `descripcion` — texto breve opcional en Markdown.
 - `id` — identificador único opcional; se genera solo con el número y el tema.
 
-La lista muestra `Zarpazo · N°0 · AGUA`, la portada, el lugar, el mes y la
-cantidad de páginas, con **Leer** y **Abrir PDF**. **Leer** abre un modal
-(`/zarpazo-leer`) que contiene **solo la hoja**: sin cabecera, título, botones,
-flechas, puntos ni contador visibles. La hoja gira con bisagra en el borde
-izquierdo, se flexiona en seis franjas y proyecta sombra como papel, en vez de
-girar rígida sobre el centro. Se pasa de hoja tocando la mitad derecha o
-izquierda, deslizando el dedo o con las flechas `←` `→`; se cierra tocando
-fuera, deslizando hacia abajo, con `Esc` o con el botón Atrás del navegador. Las
-páginas WebP son solo la capa de render del lector: no se enlazan ni se ofrecen
-como imagen descargable, y se muestran sin marco ni fondo blanco. El PDF es la
-única copia portable y se abre o descarga desde la tarjeta de la lista (**Abrir
-PDF**); no se incrusta en un `iframe` (el CSP del sitio bloquea `object`).
+La lista muestra `Zarpazo · N°0 · AGUA`, la portada dibujada desde la primera
+página del PDF, el lugar, el mes y la cantidad de caras, con **Leer** y
+**Abrir PDF**. **Leer** abre un modal (`/zarpazo-leer`) que contiene **solo la
+hoja**: sin cabecera, título, botones, flechas, puntos ni contador visibles. La
+hoja es un panfleto de dos caras que gira sobre su centro: al avanzar se ve el
+anverso actual y luego su reverso, sin bisagra de cuadernillo; se flexiona en
+seis franjas y proyecta sombra como papel. Se pasa de cara tocando la mitad
+derecha o izquierda, deslizando el dedo o con las flechas `←` `→`; se cierra
+tocando fuera, deslizando hacia abajo, con `Esc` o con el botón Atrás del
+navegador. Las caras se dibujan directamente desde el PDF con pdf.js
+(autoalojado, sin CDNs) a la resolución de la pantalla, en un canvas interno
+que no se enlaza ni se ofrece como imagen descargable. El PDF es la única copia
+portable y se abre o descarga desde la tarjeta de la lista (**Abrir PDF**); no
+se incrusta en un `iframe` (el CSP del sitio bloquea `object`).
 
 Para sumar un número nuevo:
 
 1. Copia el PDF a `assets/zarpazo/<nombre-base>.pdf`, por ejemplo
    `assets/zarpazo/zarpazo-01-fuego.pdf`.
-2. Genera las páginas WebP de 1320 px de ancho:
-
-   ```bash
-   scripts/zarpazo-paginas.sh assets/zarpazo/zarpazo-01-fuego.pdf zarpazo-01-fuego
-   ```
-
-   El script usa `pdftoppm` e ImageMagick (`magick`) y escribe
-   `zarpazo-01-fuego-1.webp`, `zarpazo-01-fuego-2.webp`, etc.
-3. Agrega la ficha en `datos/zarpazo.json` o desde Pages CMS (**Zarpazo**). El
-   PDF y las páginas se suben a la librería **Zarpazo**, que apunta a
-   `assets/zarpazo/`.
-4. Corre `node scripts/validar.mjs`: comprueba que el PDF y cada imagen existan
-   en el repo, que el mes sea válido y que no se repitan números ni `id`.
+2. Agrega la ficha en `datos/zarpazo.json` o desde Pages CMS (**Zarpazo**). El
+   PDF se sube a la librería **Zarpazo**, que apunta a `assets/zarpazo/`; no
+   hacen falta imágenes por página: el lector usa las páginas del PDF.
+3. Corre `node scripts/validar.mjs`: comprueba que el PDF exista en el repo,
+   que el mes sea válido y que no se repitan números ni `id`.
 
 No se inventan datos: el número, el tema, el lugar y el mes salen de la
 cabecera del pasquín; el validador no exige día ni autoría.

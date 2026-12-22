@@ -397,28 +397,13 @@ content:
         required: true
         options:
           media: zarpazo
-      - name: paginas
-        label: Páginas (imágenes)
-        type: image
-        required: true
-        options:
-          media: zarpazo
-          multiple:
-            max: 16
-          unique: true
-        description: "Una imagen WebP por página, en orden. Se generan desde el PDF con scripts/zarpazo-paginas.sh."
-      - name: portada
-        label: Portada (opcional)
-        type: image
-        options:
-          media: zarpazo
-        description: "Miniatura de la lista. Si queda vacía, se usa la primera página."
+        description: "PDF del pasquín. El lector lo dibuja directamente, sin imágenes aparte: el anverso y el reverso son las páginas del PDF."
       - name: descripcion
         label: Descripción (opcional)
         type: rich-text
         options:
           format: markdown
-        description: "Texto breve para la lista y la cabecera del lector. Admite Markdown."
+        description: "Texto breve para la lista. Admite Markdown."
       - name: id
         label: Identificador (opcional)
         type: string

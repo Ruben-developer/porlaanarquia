@@ -282,10 +282,11 @@ h1, h2, h3, h4 { text-wrap: balance; }
 /* Zarpazo (suplemento) */
 .zarp-list { max-width: 860px; margin: 0 auto; }
 .zarp-card { display: grid; grid-template-columns: minmax(140px, 210px) minmax(0, 1fr); gap: 28px; align-items: start; padding: 22px 0 26px; border-top: 3px double var(--ink); }
+.zarp-card.zarp-sin-portada { grid-template-columns: minmax(0, 1fr); }
 .zarp-card + .zarp-card { margin-top: 22px; }
-.zarp-cover { display: block; padding: 0; border: 0; background: transparent; cursor: pointer; box-shadow: 0 10px 26px rgba(0, 0, 0, .24); }
-.zarp-cover img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; transition: transform .25s ease; }
-.zarp-cover:hover img { transform: scale(1.012); }
+.zarp-cover { display: block; padding: 0; border: 0; background: #fff; cursor: pointer; box-shadow: 0 10px 26px rgba(0, 0, 0, .24); }
+.zarp-cover canvas { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; transition: transform .25s ease; background: #fff; }
+.zarp-cover:hover canvas { transform: scale(1.012); }
 .zarp-info { min-width: 0; }
 .zarp-info h3 { font-family: var(--f-head); font-weight: 900; font-size: clamp(26px, 4vw, 36px); line-height: 1.14; margin-bottom: 8px; }
 .zarp-info h3 button { background: none; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
@@ -302,36 +303,37 @@ body.zarp-modal-open { overflow: hidden; }
 .zarp-modal[hidden] { display: none; }
 .zarp-backdrop { position: absolute; inset: 0; border: 0; padding: 0; margin: 0; cursor: pointer;
   background: radial-gradient(circle at 50% 47%, rgba(43, 37, 30, .96) 0%, rgba(20, 17, 13, .985) 62%, rgba(10, 8, 6, .995) 100%); }
-.zarp-stage { position: relative; z-index: 1; perspective: 2200px; perspective-origin: 50% 46%; }
-.zarp-flipbook { position: relative; width: min(calc(100vw - 28px), 560px, calc(88vh * .647)); width: min(calc(100vw - 28px), 560px, calc(88dvh * .647)); aspect-ratio: 1320 / 2040; transform-style: preserve-3d; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.zarp-error { position: relative; z-index: 1; grid-area: 1 / 1; max-width: 32ch; margin: 0; color: #f3ead8; font-size: 15px; line-height: 1.5; text-align: center; }
+.zarp-error[hidden] { display: none; }
+.zarp-stage { position: relative; z-index: 1; grid-area: 1 / 1; perspective: 2200px; perspective-origin: 50% 46%; touch-action: none; }
+.zarp-flipbook { position: relative; width: min(calc(100vw - 28px), 560px, calc(88vh * var(--zarp-ratio, .647))); width: min(calc(100vw - 28px), 560px, calc(88dvh * var(--zarp-ratio, .647))); aspect-ratio: var(--zarp-ratio, .647); transform-style: preserve-3d; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .zarp-flipbook[hidden] { display: none; }
-.zarp-base { position: absolute; inset: 0; overflow: hidden; background: transparent; box-shadow: 0 26px 60px rgba(0, 0, 0, .58); }
-.zarp-base img { display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
-.zarp-base::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
-  background: linear-gradient(90deg, rgba(0, 0, 0, .5) 0%, rgba(0, 0, 0, .24) 34%, rgba(0, 0, 0, .05) 62%, rgba(0, 0, 0, 0) 88%); }
 
-/* Hoja superior: bisagra en el lomo (borde izquierdo) y seis franjas anidadas
-   que se flexionan un poco más que la anterior para simular papel, no tabla. */
-.zarp-leaf { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d; backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; }
-.zarp-leaf::after { content: ""; position: absolute; inset: 0; opacity: 0; pointer-events: none; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+/* Panfleto: una sola hoja con dos caras (anverso y reverso) que gira sobre su
+   centro. Las seis franjas anidadas de cada cara se flexionan al pasar para no
+   moverse como una tabla rígida. */
+.zarp-leaf { position: absolute; inset: 0; transform-origin: 50% 50%; transform-style: preserve-3d; pointer-events: none; }
+.zarp-cara { position: absolute; inset: 0; background: transparent; transform-style: preserve-3d; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 18px 42px rgba(0, 0, 0, .38); }
+.zarp-reverso { transform: rotateY(180deg); }
+.zarp-cara::after { content: ""; position: absolute; inset: 0; opacity: 0; pointer-events: none;
   background: linear-gradient(90deg, rgba(255, 248, 222, .05) 0%, rgba(0, 0, 0, .08) 32%, rgba(0, 0, 0, .3) 78%, rgba(0, 0, 0, .16) 100%); }
-.zarp-leaf > .zarp-fold { width: calc(100% / 6); }
+.zarp-cara > .zarp-fold { width: calc(100% / 6); }
 .zarp-fold { position: absolute; top: 0; left: 0; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; }
 .zarp-fold .zarp-fold { left: 100%; width: 100%; }
-.zarp-slice { position: absolute; inset: 0 -1px 0 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.zarp-slice { position: absolute; inset: 0 -1px 0 0; overflow: hidden; background: #fff; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .zarp-slice img { position: absolute; top: 0; height: 100%; max-width: none; display: block; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
 
 @keyframes zarp-hoja-adelante {
-  0% { transform: translateZ(0) rotateY(0deg) rotateZ(0deg); box-shadow: 0 18px 42px rgba(0, 0, 0, .38); }
-  26% { transform: translateZ(26px) rotateY(-22deg) rotateZ(-0.9deg); box-shadow: 8px 30px 56px rgba(0, 0, 0, .55); }
-  62% { transform: translateZ(22px) rotateY(-68deg) rotateZ(-1.5deg); box-shadow: -14px 30px 58px rgba(0, 0, 0, .55); }
-  100% { transform: translateZ(0) rotateY(-112deg) rotateZ(-0.4deg); box-shadow: -26px 22px 46px rgba(0, 0, 0, .32); }
+  0% { transform: translateZ(0) rotateY(0deg) rotateZ(0deg); }
+  26% { transform: translateZ(30px) rotateY(-32deg) rotateZ(-1.1deg); }
+  62% { transform: translateZ(26px) rotateY(-118deg) rotateZ(-1.5deg); }
+  100% { transform: translateZ(0) rotateY(-180deg) rotateZ(0deg); }
 }
 @keyframes zarp-hoja-vuelta {
-  0% { transform: translateZ(0) rotateY(-112deg) rotateZ(-0.4deg); box-shadow: -26px 22px 46px rgba(0, 0, 0, .32); }
-  38% { transform: translateZ(22px) rotateY(-68deg) rotateZ(-1.5deg); box-shadow: -14px 30px 58px rgba(0, 0, 0, .55); }
-  74% { transform: translateZ(26px) rotateY(-22deg) rotateZ(-0.9deg); box-shadow: 8px 30px 56px rgba(0, 0, 0, .55); }
-  100% { transform: translateZ(0) rotateY(0deg) rotateZ(0deg); box-shadow: 0 18px 42px rgba(0, 0, 0, .38); }
+  0% { transform: translateZ(0) rotateY(-180deg) rotateZ(0deg); }
+  38% { transform: translateZ(26px) rotateY(-118deg) rotateZ(-1.5deg); }
+  74% { transform: translateZ(30px) rotateY(-32deg) rotateZ(-1.1deg); }
+  100% { transform: translateZ(0) rotateY(0deg) rotateZ(0deg); }
 }
 @keyframes zarp-flexion-adelante {
   0% { transform: rotateY(0deg); }
@@ -349,29 +351,29 @@ body.zarp-modal-open { overflow: hidden; }
 }
 @keyframes zarp-luz-hoja {
   0% { opacity: 0; }
-  55% { opacity: .85; }
-  100% { opacity: 1; }
-}
-@keyframes zarp-sombra-base {
-  0% { opacity: 0; }
-  48% { opacity: .85; }
+  50% { opacity: .9; }
   100% { opacity: 0; }
 }
-.zarp-flipbook.is-adelante .zarp-leaf { animation: zarp-hoja-adelante 700ms cubic-bezier(.32, .08, .25, 1) both; }
-.zarp-flipbook.is-adelante .zarp-fold .zarp-fold { animation: zarp-flexion-adelante 700ms cubic-bezier(.37, .06, .3, 1) both; }
-.zarp-flipbook.is-adelante .zarp-leaf::after { animation: zarp-luz-hoja 700ms ease both; }
-.zarp-flipbook.is-adelante .zarp-base::after { animation: zarp-sombra-base 700ms ease both; }
-.zarp-flipbook.is-vuelta .zarp-leaf { animation: zarp-hoja-vuelta 700ms cubic-bezier(.32, .08, .25, 1) both; }
-.zarp-flipbook.is-vuelta .zarp-fold .zarp-fold { animation: zarp-flexion-vuelta 700ms cubic-bezier(.37, .06, .3, 1) both; }
-.zarp-flipbook.is-vuelta .zarp-leaf::after { animation: zarp-luz-hoja 700ms ease reverse both; }
-.zarp-flipbook.is-vuelta .zarp-base::after { animation: zarp-sombra-base 700ms ease both; }
+@keyframes zarp-sombra-cara {
+  0% { box-shadow: 0 18px 42px rgba(0, 0, 0, .38); }
+  45% { box-shadow: 0 34px 70px rgba(0, 0, 0, .55); }
+  100% { box-shadow: 0 18px 42px rgba(0, 0, 0, .38); }
+}
+.zarp-flipbook.is-adelante .zarp-leaf { animation: zarp-hoja-adelante 760ms cubic-bezier(.32, .08, .25, 1) both; }
+.zarp-flipbook.is-adelante .zarp-fold .zarp-fold { animation: zarp-flexion-adelante 760ms cubic-bezier(.37, .06, .3, 1) both; }
+.zarp-flipbook.is-adelante .zarp-cara { animation: zarp-sombra-cara 760ms ease both; }
+.zarp-flipbook.is-adelante .zarp-cara::after { animation: zarp-luz-hoja 760ms ease both; }
+.zarp-flipbook.is-vuelta .zarp-leaf { animation: zarp-hoja-vuelta 760ms cubic-bezier(.32, .08, .25, 1) both; }
+.zarp-flipbook.is-vuelta .zarp-fold .zarp-fold { animation: zarp-flexion-vuelta 760ms cubic-bezier(.37, .06, .3, 1) both; }
+.zarp-flipbook.is-vuelta .zarp-cara { animation: zarp-sombra-cara 760ms ease both; }
+.zarp-flipbook.is-vuelta .zarp-cara::after { animation: zarp-luz-hoja 760ms ease both; }
 @media (prefers-reduced-motion: reduce) {
-  .zarp-leaf, .zarp-fold, .zarp-leaf::after, .zarp-base::after { animation: none !important; }
-  .zarp-leaf::after, .zarp-base::after { opacity: 0; }
+  .zarp-leaf, .zarp-fold, .zarp-cara, .zarp-cara::after { animation: none !important; }
+  .zarp-cara::after { opacity: 0; }
 }
 @media (max-width: 640px) {
   .zarp-modal { padding: 10px; }
-  .zarp-flipbook { width: min(calc(100vw - 20px), 560px, calc(88vh * .647)); width: min(calc(100vw - 20px), 560px, calc(88dvh * .647)); }
+  .zarp-flipbook { width: min(calc(100vw - 20px), 560px, calc(88vh * var(--zarp-ratio, .647))); width: min(calc(100vw - 20px), 560px, calc(88dvh * var(--zarp-ratio, .647))); }
 }
 
 /* Contacto */

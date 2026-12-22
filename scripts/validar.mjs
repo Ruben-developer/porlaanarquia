@@ -71,14 +71,6 @@ const archivoLocal = (v, donde, campo) => {
   }
 };
 
-const imagenLocal = (v, donde, campo = 'imagen') => {
-  if (texto(v) && /^[a-z][a-z0-9+.-]*:/i.test(v.replace(/^\/+/, ''))) {
-    errores.push(`${donde}: «${campo}» debe ser una imagen local del repo («${v}»)`);
-    return;
-  }
-  archivoLocal(v, donde, campo);
-};
-
 /* Una galería es una lista de rutas o de objetos { imagen, alt }. */
 const galeria = (v, donde) => {
   if (v == null) return;
@@ -266,12 +258,6 @@ zarpazo.forEach((z, i) => {
   ['lugar', 'descripcion'].forEach(c => {
     if (z[c] != null && typeof z[c] !== 'string') errores.push(`${donde}: «${c}» debe ser texto`);
   });
-  if (z.portada != null && z.portada !== '') imagenLocal(z.portada, donde, 'portada');
-  if (!Array.isArray(z.paginas) || !z.paginas.length) {
-    errores.push(`${donde}: «paginas» debe ser una lista con al menos una imagen`);
-  } else {
-    z.paginas.forEach((p, j) => imagenLocal(p, `${donde} paginas[${j}]`, 'imagen'));
-  }
 });
 unicos(zarpazo, 'id', 'zarpazo.json');
 

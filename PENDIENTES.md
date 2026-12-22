@@ -67,16 +67,18 @@ Dominio final: `porlaanarquia.antarquia.cl`
 - [x] Colección `datos/zarpazo.json` y sección **Zarpazo** (`/zarpazo`) con
       la lista de números (`Zarpazo · N°0 · AGUA`), portada, Leer y Abrir PDF.
 - [x] Lector en modal (`/zarpazo-leer`) que contiene solo la hoja, sin
-      cabecera, botones ni contador: giro con bisagra izquierda, flexión en
-      franjas y sombra de papel; navegación por mitades de la hoja, deslizamiento,
-      teclado y cierre tocando fuera, deslizando hacia abajo, con `Esc` o Atrás;
-      sin enlaces a imágenes y con el PDF como única copia desde la lista.
-- [x] Zarpazo N°0 «Agua» (diciembre 2026, Puente Alto) con su PDF y sus dos
-      páginas en `assets/zarpazo/`.
-- [x] `scripts/zarpazo-paginas.sh` para generar las páginas WebP de los próximos
-      números con `pdftoppm` e ImageMagick.
+      cabecera, botones ni contador: panfleto de dos caras (anverso y reverso)
+      que gira sobre su centro, con flexión en seis franjas y sombra de papel;
+      navegación por mitades de la hoja, deslizamiento, teclado y cierre
+      tocando fuera, deslizando hacia abajo, con `Esc` o Atrás; sin enlaces a
+      imágenes y con el PDF como única copia desde la lista.
+- [x] Zarpazo N°0 «Agua» (diciembre 2026, Puente Alto) con su PDF en
+      `assets/zarpazo/`.
+- [x] Lector con pdf.js 3.11.174 autoalojado en `assets/pdf/` (licencia Apache
+      2.0): las caras y la portada se dibujan directamente desde el PDF a la
+      resolución de la pantalla, sin WebP por página ni script de conversión.
 - [x] Nombre visible **Zarpazo** con el descriptor «Suplemento de Por la
-      Anarquía · pasquín de crítica anárquica»; lector WebP como experiencia
+      Anarquía · pasquín de crítica anárquica»; lector PDF como experiencia
       principal y PDF como copia portable/imprimible.
 - [ ] Revisar Zarpazo en beta y dar el visto bueno para publicarlo en producción
       (junto con los próximos números y el cambio de nombre).
