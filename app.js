@@ -479,8 +479,9 @@ function renderRecorte() {
     ${r.src ? `<p class="rec-src">${esc(r.src)}</p>` : ''}`;
 }
 
-/* Render: suplemento (Zarpazo). La lista muestra cada número; el lector
-   despliega las páginas WebP generadas desde el PDF. */
+/* Render: Zarpazo (suplemento). La lista abre el lector en un modal; las
+   páginas WebP se generan desde el PDF solo para el giro 3D y no se enlazan
+   como imagen descargable: el PDF es la única copia portable. */
 const zarpTitulo = z => `Zarpazo · N°${z.numero} · ${String(z.tema || '').toUpperCase()}`;
 const zarpMeta = z => {
   const paginas = z.paginas.length;
@@ -488,13 +489,15 @@ const zarpMeta = z => {
     .filter(Boolean).map(esc).join(' · ');
 };
 
+let zarpActualId = null, zarpPagina = 0, zarpGirando = false, zarpTimer = null, zarpFoco = null, zarpTouchX = null;
+
 function renderZarpazo() {
   const box = $('#zarpList');
   box.innerHTML = ZARPAZO.length ? ZARPAZO.map(z => {
     const titulo = zarpTitulo(z);
     return `<article class="zarp-card">
       ${z.portada ? `<button class="zarp-cover" type="button" data-openzarp="${esc(z.id)}" aria-label="Leer ${esc(titulo)}">
-        <img src="${esc(z.portada)}" alt="Portada de ${esc(titulo)}" width="1320" height="2040" loading="lazy">
+        <img src="${esc(z.portada)}" alt="Portada de ${esc(titulo)}" width="1320" height="2040" loading="lazy" draggable="false">
       </button>` : ''}
       <div class="zarp-info">
         <span class="kick">Suplemento de Por la Anarquía</span>
@@ -510,36 +513,158 @@ function renderZarpazo() {
   }).join('') : '<p class="empty">Todavía no hay números de Zarpazo publicados.</p>';
 }
 
+function zarpImg(src, indice, total, titulo) {
+  return `<img src="${esc(src)}" alt="Página ${indice + 1} de ${total} de ${esc(titulo)}" width="1320" height="2040" draggable="false" loading="eager" decoding="async">`;
+}
+
+function zarpPonerCara(cara, z, indice) {
+  const face = $(cara === 'front' ? '#zarpFront' : '#zarpBack');
+  if (!face) return;
+  const total = z.paginas.length;
+  face.innerHTML = indice >= 0 && indice < total
+    ? zarpImg(z.paginas[indice], indice, total, zarpTitulo(z))
+    : '';
+}
+
+function zarpActualizarControles() {
+  const z = ZARPAZO.find(x => x.id === S.openZarp);
+  const total = z ? z.paginas.length : 0;
+  $('#zarpCounter').textContent = total ? `Página ${zarpPagina + 1} de ${total}` : '';
+  const bloqueado = zarpGirando;
+  $('#zarpPrev').disabled = bloqueado || zarpPagina <= 0;
+  $('#zarpNext').disabled = bloqueado || zarpPagina >= total - 1;
+  $$('#zarpDots .zarp-dot').forEach((d, i) => {
+    if (i === zarpPagina) d.setAttribute('aria-current', 'true');
+    else d.removeAttribute('aria-current');
+    d.disabled = bloqueado;
+  });
+}
+
 function renderZarpazoLeer() {
   const z = ZARPAZO.find(x => x.id === S.openZarp);
-  const box = $('#zarpReader');
-  if (!z) {
-    box.innerHTML = `<p class="empty">Ese número de Zarpazo ya no está disponible.</p>
-      <p style="text-align:center"><button class="linkbtn" type="button" data-gozarp>Volver a Zarpazo</button></p>`;
+  if (!z) return;
+  if (zarpActualId !== z.id) { zarpActualId = z.id; zarpPagina = 0; }
+  clearTimeout(zarpTimer);
+  zarpGirando = false;
+
+  const total = z.paginas.length;
+  $('#zarpModalTitle').textContent = zarpTitulo(z);
+  $('#zarpModalMeta').innerHTML = zarpMeta(z);
+
+  const abrirPdf = $('#zarpPdfOpen'), bajarPdf = $('#zarpPdfDown');
+  if (z.pdf) {
+    abrirPdf.href = z.pdf;
+    bajarPdf.href = z.pdf;
+    abrirPdf.hidden = false;
+    bajarPdf.hidden = false;
+  } else {
+    abrirPdf.hidden = true;
+    bajarPdf.hidden = true;
+  }
+
+  const book = $('#zarpFlipbook');
+  book.classList.remove('is-flipped', 'is-girando');
+  book.style.transition = 'none';
+  if (!total) {
+    book.innerHTML = '<p class="empty">Este número todavía no tiene páginas para leer.</p>';
+    $('#zarpPrev').hidden = true;
+    $('#zarpNext').hidden = true;
+    $('#zarpDots').innerHTML = '';
+    book.style.transition = '';
+    zarpActualizarControles();
     return;
   }
-  const titulo = zarpTitulo(z), total = z.paginas.length;
-  box.innerHTML = `
-    <button class="linkbtn back" type="button" data-gozarp>Volver a Zarpazo</button>
-    <header class="zarp-head">
-      <span class="kick">Suplemento de Por la Anarquía</span>
-      <h2>${esc(titulo)}</h2>
-      <p class="meta">${zarpMeta(z)}</p>
-      ${z.desc ? `<div class="zarp-desc body">${z.desc}</div>` : ''}
-      ${z.pdf ? `<div class="zarp-actions">
-        <a class="btn" href="${esc(z.pdf)}" target="_blank" rel="noopener">Abrir PDF</a>
-        <a class="btn alt" href="${esc(z.pdf)}" download>Descargar PDF</a>
-      </div>` : ''}
-    </header>
-    <div class="zarp-pages">
-      ${z.paginas.map((src, i) => `
-        <figure class="zarp-page">
-          <a href="${esc(src)}" target="_blank" rel="noopener" aria-label="Ver página ${i + 1} en tamaño completo">
-            <img src="${esc(src)}" alt="Página ${i + 1} de ${total} de ${esc(titulo)}" width="1320" height="2040" loading="${i < 2 ? 'eager' : 'lazy'}">
-          </a>
-          <figcaption>Página ${i + 1} de ${total} · <a href="${esc(src)}" target="_blank" rel="noopener">Ver imagen</a></figcaption>
-        </figure>`).join('')}
-    </div>`;
+  if (zarpPagina >= total) zarpPagina = 0;
+  book.innerHTML = '<div class="zarp-face back" id="zarpBack"></div><div class="zarp-face front" id="zarpFront"></div>';
+  zarpPonerCara('front', z, zarpPagina);
+  zarpPonerCara('back', z, zarpPagina + 1);
+  book.style.transition = '';
+  const hayVarias = total > 1;
+  $('#zarpPrev').hidden = !hayVarias;
+  $('#zarpNext').hidden = !hayVarias;
+  $('#zarpDots').innerHTML = hayVarias ? z.paginas.map((_, i) =>
+    `<button class="zarp-dot" type="button" data-zarppage="${i}" aria-label="Ir a la página ${i + 1}"></button>`).join('') : '';
+  zarpActualizarControles();
+}
+
+function zarpGirarA(destino) {
+  if (zarpGirando) return;
+  const z = ZARPAZO.find(x => x.id === S.openZarp);
+  if (!z) return;
+  const total = z.paginas.length;
+  if (destino < 0 || destino >= total || destino === zarpPagina) return;
+
+  const book = $('#zarpFlipbook');
+  const desde = zarpPagina;
+  const hacia = destino > desde ? 1 : -1;
+  zarpGirando = true;
+  zarpActualizarControles();
+  book.classList.add('is-girando');
+  const duracion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 30 : 780;
+
+  if (hacia > 0) {
+    zarpPonerCara('front', z, desde);
+    zarpPonerCara('back', z, destino);
+    book.style.transition = 'none';
+    book.classList.remove('is-flipped');
+    void book.offsetWidth;
+    book.style.transition = '';
+    requestAnimationFrame(() => book.classList.add('is-flipped'));
+  } else {
+    zarpPonerCara('front', z, destino);
+    zarpPonerCara('back', z, desde);
+    book.style.transition = 'none';
+    book.classList.remove('is-flipped');
+    void book.offsetWidth;
+    book.classList.add('is-flipped');
+    void book.offsetWidth;
+    book.style.transition = '';
+    requestAnimationFrame(() => book.classList.remove('is-flipped'));
+  }
+
+  clearTimeout(zarpTimer);
+  zarpTimer = setTimeout(() => {
+    zarpPagina = destino;
+    book.style.transition = 'none';
+    book.classList.remove('is-flipped');
+    zarpPonerCara('front', z, zarpPagina);
+    zarpPonerCara('back', z, zarpPagina + 1);
+    void book.offsetWidth;
+    book.style.transition = '';
+    book.classList.remove('is-girando');
+    zarpGirando = false;
+    zarpActualizarControles();
+  }, duracion);
+}
+
+function zarpMover(delta) {
+  zarpGirarA(zarpPagina + delta);
+}
+
+function abrirModalZarpazo() {
+  const modal = $('#zarpModal');
+  if (!modal) return;
+  modal.hidden = false;
+  document.body.classList.add('zarp-modal-open');
+  const sheet = $('.sheet');
+  if (sheet) sheet.inert = true;
+  const cerrar = modal.querySelector('.zarp-close');
+  if (cerrar) cerrar.focus({ preventScroll: true });
+}
+
+function cerrarModalZarpazo() {
+  const modal = $('#zarpModal');
+  if (!modal) return;
+  modal.hidden = true;
+  document.body.classList.remove('zarp-modal-open');
+  const sheet = $('.sheet');
+  if (sheet) sheet.inert = false;
+  clearTimeout(zarpTimer);
+  zarpGirando = false;
+  if (zarpFoco && typeof zarpFoco.focus === 'function' && document.contains(zarpFoco)) {
+    zarpFoco.focus({ preventScroll: true });
+  }
+  zarpFoco = null;
 }
 
 /* Render: comunicados */
@@ -555,7 +680,8 @@ function renderComs() {
 
 /* Rutas reales (/noticias, /agenda...). En el respaldo de GitHub Pages se usa
    hash (#noticias): allí no hay rewrites y las rutas reales darían 404. */
-const VIEWS = ['portada', 'noticias', 'recortes', 'recorte', 'agenda', 'efemerides', 'comunicados', 'zarpazo', 'zarpazo-leer', 'contacto'];
+const VIEWS = ['portada', 'noticias', 'recortes', 'recorte', 'agenda', 'efemerides', 'comunicados', 'zarpazo', 'contacto'];
+const RUTAS = [...VIEWS, 'zarpazo-leer'];
 const ES_PAGES = /\.github\.io$/i.test(location.hostname);
 const BASE = ES_PAGES ? '/porlaanarquia/' : '/';
 const hrefDe = v => ES_PAGES ? '#' + v : BASE + v;
@@ -570,20 +696,26 @@ function rutaActual() {
 function route() {
   const ruta = rutaActual();
   let v = ruta;
-  if (!VIEWS.includes(v)) {
+  if (!RUTAS.includes(v)) {
     v = 'portada';
     if (!ES_PAGES && ruta) history.replaceState(null, '', hrefDe('portada'));
   }
   if (v === 'recorte' && !S.openRec) { go('recortes', true); return; }
   if (v === 'zarpazo-leer' && !S.openZarp) { go('zarpazo', true); return; }
-  VIEWS.forEach(x => { $('#v-' + x).hidden = x !== v; });
+  const vista = v === 'zarpazo-leer' ? 'zarpazo' : v;
+  VIEWS.forEach(x => { const el = $('#v-' + x); if (el) el.hidden = x !== vista; });
   $$('.nav a').forEach(a => a.removeAttribute('aria-current'));
   const navKey = v === 'recorte' ? 'recortes' : v === 'zarpazo-leer' ? 'zarpazo' : v;
   const activo = $(`.nav a[href="${hrefDe(navKey)}"]`);
   if (activo) activo.setAttribute('aria-current', 'page');
   if (v === 'noticias') renderReader();
   if (v === 'recorte') renderRecorte();
-  if (v === 'zarpazo-leer') renderZarpazoLeer();
+  if (v === 'zarpazo-leer') {
+    renderZarpazoLeer();
+    abrirModalZarpazo();
+  } else {
+    cerrarModalZarpazo();
+  }
   window.scrollTo(0, 0);
 }
 
@@ -618,7 +750,7 @@ document.addEventListener('click', e => {
 // Enlaces antiguos con hash en el dominio propio: se canonizan a ruta real.
 if (!ES_PAGES && /^#/.test(location.hash)) {
   const legado = location.hash.replace(/^#\/?/, '');
-  if (VIEWS.includes(legado)) history.replaceState(null, '', hrefDe(legado));
+  if (RUTAS.includes(legado)) history.replaceState(null, '', hrefDe(legado));
 }
 
 /* Eventos */
@@ -628,8 +760,12 @@ document.addEventListener('click', e => {
   if (t.dataset.open) { S.open = t.dataset.open; return go('noticias'); }
   if (t.dataset.openrec) { S.openRec = t.dataset.openrec; return go('recorte'); }
   if ('gorec' in t.dataset) { S.openRec = null; return go('recortes'); }
-  if (t.dataset.openzarp) { S.openZarp = t.dataset.openzarp; return go('zarpazo-leer'); }
+  if (t.dataset.openzarp) { zarpFoco = t; S.openZarp = t.dataset.openzarp; return go('zarpazo-leer'); }
+  if ('closezarp' in t.dataset) { S.openZarp = null; return go('zarpazo'); }
   if ('gozarp' in t.dataset) { S.openZarp = null; return go('zarpazo'); }
+  if (t.dataset.zarp === 'prev') return zarpMover(-1);
+  if (t.dataset.zarp === 'next') return zarpMover(1);
+  if (t.dataset.zarppage !== undefined) return zarpGirarA(+t.dataset.zarppage);
   if ('close' in t.dataset) { S.open = null; renderReader(); return window.scrollTo(0, 0); }
   if (t.dataset.cat) { S.cat = t.dataset.cat; return renderNews(); }
   if (t.dataset.rec) { S.rec = t.dataset.rec; return renderRecortes(); }
@@ -665,6 +801,41 @@ $('#form').addEventListener('submit', e => {
   $('#status').textContent = 'Se abrirá tu cliente de correo con el mensaje listo para enviar.';
 });
 
+/* Lector de Zarpazo: teclado, deslizamiento y sin menú de imagen */
+document.addEventListener('keydown', e => {
+  const modal = $('#zarpModal');
+  if (!modal || modal.hidden) return;
+  if (e.key === 'Escape') { e.preventDefault(); S.openZarp = null; return go('zarpazo'); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); return zarpMover(1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); return zarpMover(-1); }
+});
+const zarpStage = $('#zarpStage');
+if (zarpStage) {
+  zarpStage.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) zarpTouchX = e.touches[0].clientX;
+  }, { passive: true });
+  zarpStage.addEventListener('touchend', e => {
+    if (zarpTouchX == null) return;
+    const dx = e.changedTouches[0].clientX - zarpTouchX;
+    zarpTouchX = null;
+    if (Math.abs(dx) < 45) return;
+    zarpMover(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  zarpStage.addEventListener('touchcancel', () => { zarpTouchX = null; }, { passive: true });
+}
+const zarpBook = $('#zarpFlipbook');
+if (zarpBook) {
+  zarpBook.addEventListener('contextmenu', e => e.preventDefault());
+  zarpBook.addEventListener('dragstart', e => e.preventDefault());
+}
+const zarpList = $('#zarpList');
+if (zarpList) {
+  zarpList.addEventListener('contextmenu', e => {
+    if (e.target.closest('.zarp-cover')) e.preventDefault();
+  });
+  zarpList.addEventListener('dragstart', e => e.preventDefault());
+}
+
 /* Tema */
 const root = document.documentElement, tbtn = $('#themeBtn');
 const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
@@ -681,7 +852,7 @@ async function arrancar() {
   } catch (err) {
     console.error('No se pudieron cargar los datos:', err);
     const aviso = '<p class="empty">No se pudieron cargar los datos. Revisa la conexión o los archivos de <code>datos/</code>.</p>';
-    ['#boxcoms', '#newsGrid', '#recList', '#agList', '#efList', '#comList', '#zarpList', '#zarpReader'].forEach(sel => { const el = $(sel); if (el) el.innerHTML = aviso; });
+    ['#boxcoms', '#newsGrid', '#recList', '#agList', '#efList', '#comList', '#zarpList'].forEach(sel => { const el = $(sel); if (el) el.innerHTML = aviso; });
   }
 }
 arrancar();

@@ -158,10 +158,14 @@ pasquín de crítica anárquica. Cada entrada de `datos/zarpazo.json` tiene:
 - `id` — identificador único opcional; se genera solo con el número y el tema.
 
 La lista muestra `Zarpazo · N°0 · AGUA`, la portada, el lugar, el mes y la
-cantidad de páginas, con **Leer** y **Abrir PDF**. El lector (`/zarpazo-leer`)
-presenta las páginas como imágenes a ancho de lectura, sin incrustar el PDF en
-un `iframe` (el CSP del sitio bloquea `object`), y enlaza cada página en tamaño
-completo y el PDF para abrir o descargar.
+cantidad de páginas, con **Leer** y **Abrir PDF**. **Leer** abre un modal
+(`/zarpazo-leer`) con las páginas como un libro en 3D: giro de la hoja al cambiar
+de página, botones anterior/siguiente, puntos de página, flechas del teclado y
+deslizamiento táctil. Las páginas WebP son solo la capa de render del lector: no
+se enlazan ni se ofrecen como imagen descargable, y se muestran sin marco ni
+fondo blanco. El PDF es la única copia portable, con **Abrir PDF** y
+**Descargar PDF**; no se incrusta en un `iframe` (el CSP del sitio bloquea
+`object`).
 
 Para sumar un número nuevo:
 
