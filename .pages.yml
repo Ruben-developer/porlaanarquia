@@ -7,10 +7,18 @@
 # Imágenes: `imagen`/`afiche` es la portada y `galeria` suma más fotos.
 
 media:
-  input: assets
-  output: assets
-  rename: safe
-  categories: [image]
+  - name: imagenes
+    label: Imágenes
+    input: assets
+    output: assets
+    rename: safe
+    categories: [image]
+  - name: zarpazo
+    label: Zarpazo
+    input: assets/zarpazo
+    output: assets/zarpazo
+    rename: safe
+    categories: [image, document]
 
 content:
   - name: portada
@@ -355,3 +363,63 @@ content:
         label: Identificador (opcional)
         type: string
         description: "Déjalo vacío: se genera solo con la fecha y el título."
+
+  - name: zarpazo
+    label: Suplemento (Zarpazo)
+    type: file
+    path: datos/zarpazo.json
+    format: json
+    list: true
+    fields:
+      - name: numero
+        label: Número
+        type: number
+        required: true
+        description: "Número del pasquín: 0, 1, 2…"
+      - name: tema
+        label: Tema
+        type: string
+        required: true
+        description: "Palabra del número, por ejemplo Agua o Fuego. Se muestra en mayúsculas en el título."
+      - name: fecha
+        label: Fecha (mes)
+        type: string
+        required: true
+        pattern: "^\\d{4}-(0[1-9]|1[0-2])$"
+        description: "Formato AAAA-MM, por ejemplo 2026-12. Solo el mes de publicación."
+      - name: lugar
+        label: Lugar (opcional)
+        type: string
+        description: "Ciudad o comuna, por ejemplo Puente Alto."
+      - name: pdf
+        label: PDF
+        type: file
+        required: true
+        options:
+          media: zarpazo
+      - name: paginas
+        label: Páginas (imágenes)
+        type: image
+        required: true
+        options:
+          media: zarpazo
+          multiple:
+            max: 16
+          unique: true
+        description: "Una imagen WebP por página, en orden. Se generan desde el PDF con scripts/zarpazo-paginas.sh."
+      - name: portada
+        label: Portada (opcional)
+        type: image
+        options:
+          media: zarpazo
+        description: "Miniatura de la lista. Si queda vacía, se usa la primera página."
+      - name: descripcion
+        label: Descripción (opcional)
+        type: rich-text
+        options:
+          format: markdown
+        description: "Texto breve para la lista y la cabecera del lector. Admite Markdown."
+      - name: id
+        label: Identificador (opcional)
+        type: string
+        description: "Déjalo vacío: se genera solo con el número y el tema."

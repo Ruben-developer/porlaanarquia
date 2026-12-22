@@ -279,6 +279,37 @@ h1, h2, h3, h4 { text-wrap: balance; }
 .coms details p { margin-top: 10px; font-size: 15.5px; text-align: justify; hyphens: auto; }
 .coms details[open] summary h3::before { content: "\2014\00a0"; color: var(--accent); }
 
+/* Suplemento (Zarpazo) */
+.zarp-list { max-width: 860px; margin: 0 auto; }
+.zarp-card { display: grid; grid-template-columns: minmax(140px, 210px) minmax(0, 1fr); gap: 28px; align-items: start; padding: 22px 0 26px; border-top: 3px double var(--ink); }
+.zarp-card + .zarp-card { margin-top: 22px; }
+.zarp-cover { display: block; padding: 0; border: 1px solid var(--ink); background: #fff; cursor: pointer; box-shadow: 5px 5px 0 rgba(0, 0, 0, .18); }
+.zarp-cover img { display: block; width: 100%; height: auto; }
+.zarp-cover:hover { border-color: var(--accent); }
+.zarp-info { min-width: 0; }
+.zarp-info h3 { font-family: var(--f-head); font-weight: 900; font-size: clamp(26px, 4vw, 36px); line-height: 1.14; margin-bottom: 8px; }
+.zarp-info h3 button { background: none; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.zarp-info h3 button:hover { color: var(--accent); }
+.zarp-info .meta { font-size: 13.5px; margin-bottom: 16px; }
+.zarp-desc { font-size: 15.5px; margin-bottom: 14px; }
+.zarp-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.zarp-actions .btn { display: inline-block; text-decoration: none; }
+
+.zarp-reader { max-width: 980px; margin: 0 auto; }
+.zarp-reader .back { margin-bottom: 14px; }
+.zarp-head { max-width: 720px; margin: 0 auto 26px; padding-bottom: 20px; border-bottom: 3px double var(--ink); text-align: center; }
+.zarp-head h2 { font-family: var(--f-head); font-weight: 900; font-size: clamp(28px, 4.8vw, 46px); line-height: 1.12; margin: 6px 0 8px; }
+.zarp-head .meta { font-size: 13.5px; margin-bottom: 16px; }
+.zarp-head .zarp-desc { max-width: 62ch; margin: 0 auto 14px; }
+.zarp-head .zarp-actions { justify-content: center; }
+.zarp-pages { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 780px; margin: 0 auto; }
+.zarp-page { margin: 0; }
+.zarp-page > a { display: block; border: 1px solid var(--ink); padding: 4px; background: #fff; box-shadow: 5px 5px 0 rgba(0, 0, 0, .18); cursor: zoom-in; }
+.zarp-page img { display: block; width: 100%; height: auto; }
+.zarp-page figcaption { font-family: var(--f-head); font-size: 12px; font-style: italic; color: var(--ink-soft); padding: 8px 4px 2px; text-align: center; }
+.zarp-page figcaption a { color: var(--ink-soft); }
+.zarp-page figcaption a:hover { color: var(--accent); }
+
 /* Contacto */
 .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 0; max-width: 860px; margin: 0 auto; }
 .contact > div { padding: 4px 24px; min-width: 0; }
@@ -319,6 +350,10 @@ textarea.field { min-height: 120px; resize: vertical; }
   .ag, .ef { grid-template-columns: 62px 1fr; gap: 12px; }
   .ag .btn { grid-column: 2; justify-self: start; }
   .coms summary { flex-direction: column; gap: 2px; }
+  .zarp-card { grid-template-columns: 112px minmax(0, 1fr); gap: 16px; }
+  .zarp-info h3 { font-size: 23px; }
+  .zarp-actions .btn { padding: 6px 10px; }
+  .zarp-page > a { padding: 3px; box-shadow: 3px 3px 0 rgba(0, 0, 0, .18); }
   .nav { gap: 2px 16px; }
   .dateline { display: block; text-align: left; }
   .dateline .year { display: block; text-align: left; }

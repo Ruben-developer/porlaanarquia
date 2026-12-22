@@ -60,6 +60,21 @@ Dominio final: `porlaanarquia.antarquia.cl`
       efeméride y se agregó la actividad «Comedor Vegano»; los commits del CMS
       (`b121380`, `b3d6779`, `ed4bd33`, `7125ba6`) y el deploy salieron bien.
 
+## Suplemento (Zarpazo)
+
+- [x] Colección `datos/zarpazo.json` y sección **Suplemento** (`/zarpazo`) con
+      la lista de números (`Zarpazo · N°0 · AGUA`), portada, Leer y Abrir PDF.
+- [x] Lector de páginas WebP generadas desde el PDF, con enlaces a la imagen
+      completa y al PDF para abrir o descargar; sin `iframe` ni visor externo.
+- [x] Zarpazo N°0 «Agua» (diciembre 2026, Puente Alto) con su PDF y sus dos
+      páginas en `assets/zarpazo/`.
+- [x] `scripts/zarpazo-paginas.sh` para generar las páginas WebP de los próximos
+      números con `pdftoppm` e ImageMagick.
+- [ ] Confirmar el nombre visible de la pestaña (Suplemento / Pasquín) y el
+      lector en beta.
+- [ ] Publicar el Suplemento en producción y sumar los próximos números con el
+      mismo formato.
+
 ## Publicado en Cloudflare Workers
 
 - [x] Repo público: https://github.com/Ruben-developer/porlaanarquia

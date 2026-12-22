@@ -8,13 +8,14 @@ Sitio publicado: **https://porlaanarquia.antarquia.cl/**
 
 ## Estructura
 
-- `index.html` — portada y secciones (noticias, lecturas, eventos, efemérides, comunicados, contacto).
+- `index.html` — portada y secciones (noticias, lecturas, eventos, efemérides, comunicados, suplemento, contacto).
 - `styles.css` — estética de prensa libertaria: papel envejecido, tinta negra y acento rojo, con edición diurna y nocturna.
 - `app.js` — lógica: carga los datos, filtros, búsqueda, agenda guardada y navegación por rutas reales.
-- `datos/` — contenido editable: `noticias.json`, `recortes.json`, `agenda.json`, `efemerides.json`, `comunicados.json`, `portada.json` (imagen de cabecera) y `fuentes.json` (medios de la bandeja).
-- `assets/` — portada de la cabecera, fuentes autoalojadas e imágenes subidas desde el CMS.
+- `datos/` — contenido editable: `noticias.json`, `recortes.json`, `agenda.json`, `efemerides.json`, `comunicados.json`, `zarpazo.json` (suplementos), `portada.json` (imagen de cabecera) y `fuentes.json` (medios de la bandeja).
+- `assets/` — portada de la cabecera, fuentes autoalojadas e imágenes subidas desde el CMS. Los PDF y páginas de Zarpazo viven en `assets/zarpazo/`.
 - `.pages.yml` — configuración de Pages CMS para editar los JSON con formularios.
 - `scripts/validar.mjs` — revisa los datos antes de publicar (`node scripts/validar.mjs`).
+- `scripts/zarpazo-paginas.sh` — genera las páginas WebP de un número de Zarpazo desde su PDF.
 - `scripts/publicar.sh` — valida, abre el PR, espera el CI y publica en un paso.
 - `scripts/bandeja.py` — arma la bandeja de prensa del día desde `datos/fuentes.json` (sin dependencias ni IA).
 - `scripts/bandeja-diaria.sh` — guarda esa bandeja en la bóveda local.
@@ -56,7 +57,8 @@ La portada se arma sola con los datos, sin tocar HTML:
 Dos nombres visibles no coinciden con los archivos internos, que se conservan
 para no romper enlaces ni el CMS: `agenda.json` se muestra como **Eventos** (con
 «agenda» como alias en el texto y la ruta `#agenda`) y `recortes.json` se
-muestra como **Lecturas** (con la ruta `#recortes`).
+muestra como **Lecturas** (con la ruta `#recortes`). El **Suplemento** usa la
+ruta `/zarpazo` y se edita en `datos/zarpazo.json`.
 
 ## Formato de los textos
 
@@ -138,6 +140,48 @@ Los campos largos también aceptan imágenes dentro del texto con
 Fuera del CMS se pueden copiar a mano a `assets/` y escribir la ruta. El
 validador avisa si la imagen no existe. No hay compresión automática: conviene
 subir WebP o JPG de hasta 1600 px y unos 300 KB.
+
+### Suplemento (Zarpazo)
+
+La pestaña **Suplemento** reúne los números de *Zarpazo*, el pasquín de crítica
+anárquica. Cada entrada de `datos/zarpazo.json` tiene:
+
+- `numero` — número del pasquín (0, 1, 2…).
+- `tema` — palabra del número (`Agua`, `Fuego`…), que se muestra en mayúsculas.
+- `fecha` — mes de publicación en formato `AAAA-MM`.
+- `lugar` — ciudad o comuna (opcional).
+- `pdf` — ruta al PDF dentro de `assets/zarpazo/`.
+- `paginas` — lista ordenada de imágenes WebP, una por página del PDF.
+- `portada` — miniatura de la lista (opcional; si falta, se usa la primera página).
+- `descripcion` — texto breve opcional en Markdown.
+- `id` — identificador único opcional; se genera solo con el número y el tema.
+
+La lista muestra `Zarpazo · N°0 · AGUA`, la portada, el lugar, el mes y la
+cantidad de páginas, con **Leer** y **Abrir PDF**. El lector (`/zarpazo-leer`)
+presenta las páginas como imágenes a ancho de lectura, sin incrustar el PDF en
+un `iframe` (el CSP del sitio bloquea `object`), y enlaza cada página en tamaño
+completo y el PDF para abrir o descargar.
+
+Para sumar un número nuevo:
+
+1. Copia el PDF a `assets/zarpazo/<nombre-base>.pdf`, por ejemplo
+   `assets/zarpazo/zarpazo-01-fuego.pdf`.
+2. Genera las páginas WebP de 1320 px de ancho:
+
+   ```bash
+   scripts/zarpazo-paginas.sh assets/zarpazo/zarpazo-01-fuego.pdf zarpazo-01-fuego
+   ```
+
+   El script usa `pdftoppm` e ImageMagick (`magick`) y escribe
+   `zarpazo-01-fuego-1.webp`, `zarpazo-01-fuego-2.webp`, etc.
+3. Agrega la ficha en `datos/zarpazo.json` o desde Pages CMS (**Suplemento
+   (Zarpazo)**). El PDF y las páginas se suben a la librería **Zarpazo**, que
+   apunta a `assets/zarpazo/`.
+4. Corre `node scripts/validar.mjs`: comprueba que el PDF y cada imagen existan
+   en el repo, que el mes sea válido y que no se repitan números ni `id`.
+
+No se inventan datos: el número, el tema, el lugar y el mes salen de la
+cabecera del pasquín; el validador no exige día ni autoría.
 
 ## Contacto
 
@@ -399,7 +443,6 @@ Luego abrir `http://localhost:8001`.
 
 ## Estado
 
-El contenido se carga desde Pages CMS: hoy hay 9 notas, 8 lecturas, 7 eventos,
-4 efemérides y 5 comunicados, todavía con parte del material de ejemplo. Antes
-de publicar hay que reemplazar los textos y las fechas por información real. El
-correo de contacto ya es el definitivo.
+El contenido vive en `datos/*.json` y se edita con Pages CMS. El archivo del
+WordPress antiguo (2016–2019) quedó migrado, el Suplemento publica *Zarpazo* y
+el correo de contacto ya es el definitivo.

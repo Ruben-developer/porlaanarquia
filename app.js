@@ -7,11 +7,12 @@ const MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','
 const MES3 = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const fmt = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} de ${MES[m - 1]} de ${y}`; };
+const fmtMes = iso => { const [y, m] = String(iso || '').split('-').map(Number); return MES[m - 1] ? `${MES[m - 1]} de ${y}` : String(iso || ''); };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MAIL = 'contacto-porlaanarquia@riseup.net';
 
 /* Los datos se llenan desde los JSON */
-let ARTS = [], AGENDA = [], EFEM = [], COMS = [], RECORTES = [];
+let ARTS = [], AGENDA = [], EFEM = [], COMS = [], RECORTES = [], ZARPAZO = [];
 let CATS = ['Todas'], CITIES = ['Todas'], REC_TIPOS = ['Todos'];
 
 const parrafos = s => String(s || '').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
@@ -133,12 +134,13 @@ async function getJSON(url) {
 }
 
 async function cargarDatos() {
-  const [noticias, agenda, efem, coms, recortes, portada] = await Promise.all([
+  const [noticias, agenda, efem, coms, recortes, zarpazo, portada] = await Promise.all([
     getJSON('datos/noticias.json'),
     getJSON('datos/agenda.json'),
     getJSON('datos/efemerides.json'),
     getJSON('datos/comunicados.json'),
     getJSON('datos/recortes.json'),
+    getJSON('datos/zarpazo.json'),
     getJSON('datos/portada.json').catch(() => null)
   ]);
 
@@ -198,6 +200,17 @@ async function cargarDatos() {
   COMS = coms.map(c => ({ id: idDe(c, 'fecha', 'titulo'), iso: c.fecha, t: c.titulo, x: c.texto, imgs: imgsDe(c, 'imagen') }))
     .sort((a, b) => b.iso.localeCompare(a.iso));
 
+  // Suplementos (Zarpazo): cada número lleva su PDF y las páginas ya pasadas a WebP.
+  ZARPAZO = zarpazo.map(z => {
+    const paginas = (Array.isArray(z.paginas) ? z.paginas : []).map(rutaImg).filter(Boolean);
+    return {
+      id: z.id || `zarpazo-${String(z.numero).padStart(2, '0')}-${slug(z.tema)}`,
+      numero: z.numero, tema: z.tema, iso: z.fecha, lugar: z.lugar || '',
+      pdf: rutaImg(z.pdf), portada: rutaImg(z.portada) || paginas[0] || '',
+      paginas, desc: mdBlocks(z.descripcion || '')
+    };
+  }).sort((a, b) => (b.numero - a.numero) || String(b.iso).localeCompare(String(a.iso)));
+
   // Imagen de portada: si el JSON falla o viene vacío, queda la del HTML.
   const banner = $('.banner img');
   if (banner && portada && portada.imagen) {
@@ -212,7 +225,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 const S = {
-  cat: 'Todas', q: '', open: null, openRec: null, city: 'Todas', rec: 'Todos',
+  cat: 'Todas', q: '', open: null, openRec: null, openZarp: null, city: 'Todas', rec: 'Todos',
   year: 'Todos', month: 0,
   saved: new Set(store.get('pla-saved', []))
 };
@@ -466,6 +479,69 @@ function renderRecorte() {
     ${r.src ? `<p class="rec-src">${esc(r.src)}</p>` : ''}`;
 }
 
+/* Render: suplemento (Zarpazo). La lista muestra cada número; el lector
+   despliega las páginas WebP generadas desde el PDF. */
+const zarpTitulo = z => `Zarpazo · N°${z.numero} · ${String(z.tema || '').toUpperCase()}`;
+const zarpMeta = z => {
+  const paginas = z.paginas.length;
+  return [z.lugar, fmtMes(z.iso), `${paginas}\u00a0${paginas === 1 ? 'página' : 'páginas'}`]
+    .filter(Boolean).map(esc).join(' · ');
+};
+
+function renderZarpazo() {
+  const box = $('#zarpList');
+  box.innerHTML = ZARPAZO.length ? ZARPAZO.map(z => {
+    const titulo = zarpTitulo(z);
+    return `<article class="zarp-card">
+      ${z.portada ? `<button class="zarp-cover" type="button" data-openzarp="${esc(z.id)}" aria-label="Leer ${esc(titulo)}">
+        <img src="${esc(z.portada)}" alt="Portada de ${esc(titulo)}" width="1320" height="2040" loading="lazy">
+      </button>` : ''}
+      <div class="zarp-info">
+        <span class="kick">Pasquín de crítica anárquica</span>
+        <h3><button type="button" data-openzarp="${esc(z.id)}">${esc(titulo)}</button></h3>
+        <p class="meta">${zarpMeta(z)}</p>
+        ${z.desc ? `<div class="zarp-desc body">${z.desc}</div>` : ''}
+        <div class="zarp-actions">
+          <button class="btn" type="button" data-openzarp="${esc(z.id)}">Leer</button>
+          ${z.pdf ? `<a class="btn alt" href="${esc(z.pdf)}" target="_blank" rel="noopener">Abrir PDF</a>` : ''}
+        </div>
+      </div>
+    </article>`;
+  }).join('') : '<p class="empty">Todavía no hay suplementos publicados.</p>';
+}
+
+function renderZarpazoLeer() {
+  const z = ZARPAZO.find(x => x.id === S.openZarp);
+  const box = $('#zarpReader');
+  if (!z) {
+    box.innerHTML = `<p class="empty">Ese suplemento ya no está disponible.</p>
+      <p style="text-align:center"><button class="linkbtn" type="button" data-gozarp>Volver al suplemento</button></p>`;
+    return;
+  }
+  const titulo = zarpTitulo(z), total = z.paginas.length;
+  box.innerHTML = `
+    <button class="linkbtn back" type="button" data-gozarp>Volver al suplemento</button>
+    <header class="zarp-head">
+      <span class="kick">Pasquín de crítica anárquica</span>
+      <h2>${esc(titulo)}</h2>
+      <p class="meta">${zarpMeta(z)}</p>
+      ${z.desc ? `<div class="zarp-desc body">${z.desc}</div>` : ''}
+      ${z.pdf ? `<div class="zarp-actions">
+        <a class="btn" href="${esc(z.pdf)}" target="_blank" rel="noopener">Abrir PDF</a>
+        <a class="btn alt" href="${esc(z.pdf)}" download>Descargar PDF</a>
+      </div>` : ''}
+    </header>
+    <div class="zarp-pages">
+      ${z.paginas.map((src, i) => `
+        <figure class="zarp-page">
+          <a href="${esc(src)}" target="_blank" rel="noopener" aria-label="Ver página ${i + 1} en tamaño completo">
+            <img src="${esc(src)}" alt="Página ${i + 1} de ${total} de ${esc(titulo)}" width="1320" height="2040" loading="${i < 2 ? 'eager' : 'lazy'}">
+          </a>
+          <figcaption>Página ${i + 1} de ${total} · <a href="${esc(src)}" target="_blank" rel="noopener">Ver imagen</a></figcaption>
+        </figure>`).join('')}
+    </div>`;
+}
+
 /* Render: comunicados */
 function renderComs() {
   $('#comList').innerHTML = COMS.map((c, i) => `
@@ -479,7 +555,7 @@ function renderComs() {
 
 /* Rutas reales (/noticias, /agenda...). En el respaldo de GitHub Pages se usa
    hash (#noticias): allí no hay rewrites y las rutas reales darían 404. */
-const VIEWS = ['portada', 'noticias', 'recortes', 'recorte', 'agenda', 'efemerides', 'comunicados', 'contacto'];
+const VIEWS = ['portada', 'noticias', 'recortes', 'recorte', 'agenda', 'efemerides', 'comunicados', 'zarpazo', 'zarpazo-leer', 'contacto'];
 const ES_PAGES = /\.github\.io$/i.test(location.hostname);
 const BASE = ES_PAGES ? '/porlaanarquia/' : '/';
 const hrefDe = v => ES_PAGES ? '#' + v : BASE + v;
@@ -499,12 +575,15 @@ function route() {
     if (!ES_PAGES && ruta) history.replaceState(null, '', hrefDe('portada'));
   }
   if (v === 'recorte' && !S.openRec) { go('recortes', true); return; }
+  if (v === 'zarpazo-leer' && !S.openZarp) { go('zarpazo', true); return; }
   VIEWS.forEach(x => { $('#v-' + x).hidden = x !== v; });
   $$('.nav a').forEach(a => a.removeAttribute('aria-current'));
-  const activo = $(`.nav a[href="${hrefDe(v === 'recorte' ? 'recortes' : v)}"]`);
+  const navKey = v === 'recorte' ? 'recortes' : v === 'zarpazo-leer' ? 'zarpazo' : v;
+  const activo = $(`.nav a[href="${hrefDe(navKey)}"]`);
   if (activo) activo.setAttribute('aria-current', 'page');
   if (v === 'noticias') renderReader();
   if (v === 'recorte') renderRecorte();
+  if (v === 'zarpazo-leer') renderZarpazoLeer();
   window.scrollTo(0, 0);
 }
 
@@ -549,6 +628,8 @@ document.addEventListener('click', e => {
   if (t.dataset.open) { S.open = t.dataset.open; return go('noticias'); }
   if (t.dataset.openrec) { S.openRec = t.dataset.openrec; return go('recorte'); }
   if ('gorec' in t.dataset) { S.openRec = null; return go('recortes'); }
+  if (t.dataset.openzarp) { S.openZarp = t.dataset.openzarp; return go('zarpazo-leer'); }
+  if ('gozarp' in t.dataset) { S.openZarp = null; return go('zarpazo'); }
   if ('close' in t.dataset) { S.open = null; renderReader(); return window.scrollTo(0, 0); }
   if (t.dataset.cat) { S.cat = t.dataset.cat; return renderNews(); }
   if (t.dataset.rec) { S.rec = t.dataset.rec; return renderRecortes(); }
@@ -596,11 +677,11 @@ syncTheme();
 async function arrancar() {
   try {
     await cargarDatos();
-    renderPortada(); renderNews(); renderRecortes(); renderAgenda(); renderEfem(); renderComs(); route();
+    renderPortada(); renderNews(); renderRecortes(); renderAgenda(); renderEfem(); renderComs(); renderZarpazo(); route();
   } catch (err) {
     console.error('No se pudieron cargar los datos:', err);
     const aviso = '<p class="empty">No se pudieron cargar los datos. Revisa la conexión o los archivos de <code>datos/</code>.</p>';
-    ['#boxcoms', '#newsGrid', '#recList', '#agList', '#efList', '#comList'].forEach(sel => { const el = $(sel); if (el) el.innerHTML = aviso; });
+    ['#boxcoms', '#newsGrid', '#recList', '#agList', '#efList', '#comList', '#zarpList', '#zarpReader'].forEach(sel => { const el = $(sel); if (el) el.innerHTML = aviso; });
   }
 }
 arrancar();

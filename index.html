@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Por la anarquía — Difusión de noticias libertarias</title>
-<meta name="description" content="Noticias, lecturas, eventos, efemérides y comunicados de los colectivos, bibliotecas y sindicatos libertarios de Chile.">
+<meta name="description" content="Noticias, lecturas, eventos, efemérides, comunicados y suplementos de los colectivos, bibliotecas y sindicatos libertarios de Chile.">
 <meta name="theme-color" content="#ebe1c5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1712" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -40,6 +40,7 @@
     <a href="/agenda">Eventos</a>
     <a href="/efemerides">Efemérides</a>
     <a href="/comunicados">Comunicados</a>
+    <a href="/zarpazo">Suplemento</a>
     <a href="/contacto">Contacto</a>
   </nav>
 
@@ -159,6 +160,17 @@
   <section class="view" id="v-comunicados" hidden>
     <div class="sect-head"><h2>Comunicados</h2><p>Avisos y convocatorias de los colectivos. Toca un título para leerlo.</p></div>
     <div class="coms" id="comList"></div>
+  </section>
+
+  <!-- SUPLEMENTO (Zarpazo) -->
+  <section class="view" id="v-zarpazo" hidden>
+    <div class="sect-head"><h2>Suplemento</h2><p>Zarpazo, el pasquín de crítica anárquica. Léelo página por página o descarga el PDF.</p></div>
+    <div class="zarp-list" id="zarpList"></div>
+  </section>
+
+  <!-- LECTOR DEL SUPLEMENTO -->
+  <section class="view" id="v-zarpazo-leer" hidden>
+    <article class="zarp-reader" id="zarpReader"></article>
   </section>
 
   <!-- CONTACTO -->

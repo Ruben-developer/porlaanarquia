@@ -57,6 +57,28 @@ const imagen = (v, donde, campo = 'imagen') => {
   }
 };
 
+/* Un archivo local (PDF o imagen) debe existir dentro del repo; no se aceptan
+   URLs ni rutas que salgan de la raíz. */
+const archivoLocal = (v, donde, campo) => {
+  if (!texto(v)) { errores.push(`${donde}: falta «${campo}»`); return; }
+  const ruta = v.replace(/^\/+/, '');
+  if (/^[a-z][a-z0-9+.-]*:/i.test(ruta) || ruta.split('/').includes('..')) {
+    errores.push(`${donde}: «${campo}» debe ser una ruta local dentro del repo («${v}»)`);
+    return;
+  }
+  if (!existsSync(fileURLToPath(new URL(ruta, raiz)))) {
+    errores.push(`${donde}: el archivo «${v}» no existe en el repo`);
+  }
+};
+
+const imagenLocal = (v, donde, campo = 'imagen') => {
+  if (texto(v) && /^[a-z][a-z0-9+.-]*:/i.test(v.replace(/^\/+/, ''))) {
+    errores.push(`${donde}: «${campo}» debe ser una imagen local del repo («${v}»)`);
+    return;
+  }
+  archivoLocal(v, donde, campo);
+};
+
 /* Una galería es una lista de rutas o de objetos { imagen, alt }. */
 const galeria = (v, donde) => {
   if (v == null) return;
@@ -219,6 +241,40 @@ recortes.forEach((r, i) => {
 });
 unicos(recortes, 'id', 'recortes.json');
 
+// Suplemento (Zarpazo)
+const zarpazo = leer('zarpazo.json');
+const numerosZarpazo = new Set();
+zarpazo.forEach((z, i) => {
+  const donde = `zarpazo.json[${i}]`;
+  if (!entero(z.numero, 0, 9999)) {
+    errores.push(`${donde}: «numero» debe ser un entero mayor o igual a 0`);
+  } else if (numerosZarpazo.has(z.numero)) {
+    errores.push(`${donde}: «numero» repetido (${z.numero})`);
+  } else {
+    numerosZarpazo.add(z.numero);
+  }
+  ['tema', 'fecha', 'pdf'].forEach(c => {
+    if (!texto(z[c])) errores.push(`${donde}: falta «${c}»`);
+  });
+  if (texto(z.fecha) && !/^\d{4}-(0[1-9]|1[0-2])$/.test(z.fecha)) {
+    errores.push(`${donde}: fecha inválida («${z.fecha}»), usa AAAA-MM`);
+  }
+  if (texto(z.pdf)) {
+    if (!/\.pdf$/i.test(z.pdf.trim())) errores.push(`${donde}: «pdf» debe terminar en .pdf («${z.pdf}»)`);
+    archivoLocal(z.pdf, donde, 'pdf');
+  }
+  ['lugar', 'descripcion'].forEach(c => {
+    if (z[c] != null && typeof z[c] !== 'string') errores.push(`${donde}: «${c}» debe ser texto`);
+  });
+  if (z.portada != null && z.portada !== '') imagenLocal(z.portada, donde, 'portada');
+  if (!Array.isArray(z.paginas) || !z.paginas.length) {
+    errores.push(`${donde}: «paginas» debe ser una lista con al menos una imagen`);
+  } else {
+    z.paginas.forEach((p, j) => imagenLocal(p, `${donde} paginas[${j}]`, 'imagen'));
+  }
+});
+unicos(zarpazo, 'id', 'zarpazo.json');
+
 // Fuentes de la bandeja de prensa
 const fuentes = leerObjeto('fuentes.json');
 if (!Array.isArray(fuentes.fuentes) || !fuentes.fuentes.length) {
@@ -252,4 +308,4 @@ if (errores.length) {
 }
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
-console.log(`✓ Datos válidos: ${plural(noticias.length, 'nota', 'notas')}, ${plural(recortes.length, 'recorte', 'recortes')}, ${plural(agenda.length, 'actividad', 'actividades')}, ${plural(efemerides.length, 'efeméride', 'efemérides')}, ${plural(comunicados.length, 'comunicado', 'comunicados')} y ${plural(fuentes.fuentes.length, 'fuente', 'fuentes')}.`);
+console.log(`✓ Datos válidos: ${plural(noticias.length, 'nota', 'notas')}, ${plural(recortes.length, 'recorte', 'recortes')}, ${plural(agenda.length, 'actividad', 'actividades')}, ${plural(efemerides.length, 'efeméride', 'efemérides')}, ${plural(comunicados.length, 'comunicado', 'comunicados')}, ${plural(zarpazo.length, 'suplemento', 'suplementos')} y ${plural(fuentes.fuentes.length, 'fuente', 'fuentes')}.`);

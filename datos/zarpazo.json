@@ -1,0 +1,15 @@
+[
+  {
+    "id": "zarpazo-00-agua",
+    "numero": 0,
+    "tema": "Agua",
+    "fecha": "2026-12",
+    "lugar": "Puente Alto",
+    "pdf": "assets/zarpazo/zarpazo-00-agua.pdf",
+    "portada": "assets/zarpazo/zarpazo-00-agua-1.webp",
+    "paginas": [
+      "assets/zarpazo/zarpazo-00-agua-1.webp",
+      "assets/zarpazo/zarpazo-00-agua-2.webp"
+    ]
+  }
+]
