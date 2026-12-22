@@ -314,7 +314,8 @@ body.zarp-modal-open { overflow: hidden; }
    moverse como una tabla rígida. */
 .zarp-leaf { position: absolute; inset: 0; transform-origin: 50% 50%; transform-style: preserve-3d; pointer-events: none; }
 .zarp-cara { position: absolute; inset: 0; background: transparent; transform-style: preserve-3d; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 18px 42px rgba(0, 0, 0, .38); }
-.zarp-reverso { transform: rotateY(180deg); }
+.zarp-frente { visibility: visible; }
+.zarp-reverso { transform: rotateY(180deg); visibility: hidden; }
 .zarp-cara::after { content: ""; position: absolute; inset: 0; opacity: 0; pointer-events: none;
   background: linear-gradient(90deg, rgba(255, 248, 222, .05) 0%, rgba(0, 0, 0, .08) 32%, rgba(0, 0, 0, .3) 78%, rgba(0, 0, 0, .16) 100%); }
 .zarp-cara > .zarp-fold { width: calc(100% / 6); }
@@ -359,13 +360,33 @@ body.zarp-modal-open { overflow: hidden; }
   45% { box-shadow: 0 34px 70px rgba(0, 0, 0, .55); }
   100% { box-shadow: 0 18px 42px rgba(0, 0, 0, .38); }
 }
+/* La cara que no mira al frente se oculta de forma explícita al cruzar el
+   canto; así nunca se apilan las dos caras ni se ve el reverso espejado. */
+@keyframes zarp-vis-frente-adelante {
+  0% { visibility: visible; }
+  50%, 100% { visibility: hidden; }
+}
+@keyframes zarp-vis-reverso-adelante {
+  0% { visibility: hidden; }
+  50%, 100% { visibility: visible; }
+}
+@keyframes zarp-vis-frente-vuelta {
+  0% { visibility: hidden; }
+  50%, 100% { visibility: visible; }
+}
+@keyframes zarp-vis-reverso-vuelta {
+  0% { visibility: visible; }
+  50%, 100% { visibility: hidden; }
+}
+.zarp-flipbook.is-adelante .zarp-frente { animation: zarp-vis-frente-adelante 760ms step-end both, zarp-sombra-cara 760ms ease both; }
+.zarp-flipbook.is-adelante .zarp-reverso { animation: zarp-vis-reverso-adelante 760ms step-end both, zarp-sombra-cara 760ms ease both; }
+.zarp-flipbook.is-vuelta .zarp-frente { animation: zarp-vis-frente-vuelta 760ms step-end both, zarp-sombra-cara 760ms ease both; }
+.zarp-flipbook.is-vuelta .zarp-reverso { animation: zarp-vis-reverso-vuelta 760ms step-end both, zarp-sombra-cara 760ms ease both; }
 .zarp-flipbook.is-adelante .zarp-leaf { animation: zarp-hoja-adelante 760ms cubic-bezier(.32, .08, .25, 1) both; }
 .zarp-flipbook.is-adelante .zarp-fold .zarp-fold { animation: zarp-flexion-adelante 760ms cubic-bezier(.37, .06, .3, 1) both; }
-.zarp-flipbook.is-adelante .zarp-cara { animation: zarp-sombra-cara 760ms ease both; }
 .zarp-flipbook.is-adelante .zarp-cara::after { animation: zarp-luz-hoja 760ms ease both; }
 .zarp-flipbook.is-vuelta .zarp-leaf { animation: zarp-hoja-vuelta 760ms cubic-bezier(.32, .08, .25, 1) both; }
 .zarp-flipbook.is-vuelta .zarp-fold .zarp-fold { animation: zarp-flexion-vuelta 760ms cubic-bezier(.37, .06, .3, 1) both; }
-.zarp-flipbook.is-vuelta .zarp-cara { animation: zarp-sombra-cara 760ms ease both; }
 .zarp-flipbook.is-vuelta .zarp-cara::after { animation: zarp-luz-hoja 760ms ease both; }
 @media (prefers-reduced-motion: reduce) {
   .zarp-leaf, .zarp-fold, .zarp-cara, .zarp-cara::after { animation: none !important; }

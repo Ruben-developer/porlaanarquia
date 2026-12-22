@@ -738,7 +738,8 @@ async function zarpPrepararLector(z) {
 function renderZarpazoLeer() {
   const z = ZARPAZO.find(x => x.id === S.openZarp);
   if (!z) return;
-  if (zarpActualId !== z.id) { zarpActualId = z.id; zarpPagina = 0; }
+  zarpActualId = z.id;
+  zarpPagina = 0;
   clearTimeout(zarpTimer);
   zarpGirando = false;
   zarpTotal = 0;
