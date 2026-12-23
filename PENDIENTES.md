@@ -63,13 +63,16 @@ Dominio final: `porlaanarquia.antarquia.cl`
       efeméride y se agregó la actividad «Comedor Vegano»; los commits del CMS
       (`b121380`, `b3d6779`, `ed4bd33`, `7125ba6`) y el deploy salieron bien.
 
-## Zarpazo (suplemento)
+## Zarpazo (pasquín)
 
 - [x] Colección `datos/zarpazo.json` y sección **Zarpazo** (`/zarpazo`) con
-      la lista de números (`Zarpazo · N°0 · AGUA`), portada, Leer y Abrir PDF.
-- [x] Lector en modal (`/zarpazo-leer`) que contiene solo la hoja, sin
-      cabecera, botones ni contador: panfleto de una hoja con dos caras
-      (anverso y reverso) que gira sobre su centro con un resorte amortiguado,
+      la lista de números (`Zarpazo · N°0 · AGUA`), portada, descriptor
+      **PASQUÍN**, **Leer N°0** (`/zarpazo/0`) y **Descargar PDF** directo;
+      sin cantidad de caras ni textos de «suplemento».
+- [x] Lector en modal (`/zarpazo/<numero>`, por ejemplo `/zarpazo/0`) que
+      contiene solo la hoja, sin cabecera, botones ni contador: panfleto de una
+      hoja con dos caras (anverso y reverso) que gira sobre su centro con un
+      resorte amortiguado,
       flexión en seis franjas, luz y sombra dinámicas; un clic o toque en
       cualquier parte de la hoja alterna anverso y reverso, además de arrastrar,
       deslizar, teclado y cierre tocando fuera, deslizando hacia abajo, con
@@ -82,9 +85,8 @@ Dominio final: `porlaanarquia.antarquia.cl`
       resolución física de la pantalla, con sobrerrender de 2× en pantallas de
       1× para que el texto también se vea nítido en escritorio, sin WebP por
       página ni script de conversión.
-- [x] Nombre visible **Zarpazo** con el descriptor «Suplemento de Por la
-      Anarquía · pasquín de crítica anárquica»; lector PDF como experiencia
-      principal y PDF como copia portable/imprimible.
+- [x] Nombre visible **Zarpazo** con el descriptor **PASQUÍN**; lector PDF
+      como experiencia principal y PDF como copia portable/imprimible.
 - [ ] Revisar Zarpazo en beta y dar el visto bueno para publicarlo en producción
       (junto con los próximos números y el cambio de nombre).
 

@@ -479,16 +479,12 @@ function renderRecorte() {
     ${r.src ? `<p class="rec-src">${esc(r.src)}</p>` : ''}`;
 }
 
-/* Render: Zarpazo (suplemento). La lista abre el lector en un modal que solo
+/* Render: Zarpazo (pasquín). La lista abre el lector en un modal que solo
    muestra la hoja. Las caras se dibujan directo desde el PDF con pdf.js
    (alojado en assets/pdf/), sin páginas WebP intermedias: el PDF es la única
-   copia portable y se abre desde la tarjeta de la lista. */
+   copia portable y se descarga desde la tarjeta de la lista. */
 const zarpTitulo = z => `Zarpazo · N°${z.numero} · ${String(z.tema || '').toUpperCase()}`;
-const zarpMeta = (z, caras) => {
-  const partes = [z.lugar, fmtMes(z.iso)];
-  if (caras) partes.push(`${caras}\u00a0${caras === 1 ? 'cara' : 'caras'}`);
-  return partes.filter(Boolean).map(esc).join(' · ');
-};
+const zarpMeta = z => [z.lugar, fmtMes(z.iso)].filter(Boolean).map(esc).join(' · ');
 
 const ZARP_PLIEGUES = 6;
 const ZARP_ANG_REVERSO = -180;
@@ -538,8 +534,11 @@ function cargarPdfJs() {
 function zarpCargarDoc(url) {
   if (!url) return Promise.reject(new Error('Zarpazo sin PDF'));
   if (!zarpDocs.has(url)) {
+    // La URL se resuelve absoluta para que pdf.js también la encuentre al
+    // recargar una ruta anidada como /zarpazo/0.
+    const destino = new URL(url, document.baseURI).href;
     const p = cargarPdfJs()
-      .then(lib => lib.getDocument({ url, isEvalSupported: false }).promise)
+      .then(lib => lib.getDocument({ url: destino, isEvalSupported: false }).promise)
       .catch(err => { zarpDocs.delete(url); throw err; });
     zarpDocs.set(url, p);
   }
@@ -593,11 +592,6 @@ function zarpPaginaURL(z, indice, ancho) {
   return p;
 }
 
-function zarpActualizarMeta(z, caras) {
-  const el = $$('[data-zarp-meta]').find(x => x.dataset.zarpMeta === z.id);
-  if (el) el.innerHTML = zarpMeta(z, caras);
-}
-
 /* Portadas de la lista: página 1 del PDF dibujada en un <canvas>. */
 async function zarpRenderPortadas() {
   const token = ++zarpPortadasToken;
@@ -610,7 +604,6 @@ async function zarpRenderPortadas() {
     try {
       const doc = await zarpCargarDoc(z.pdf);
       if (token !== zarpPortadasToken) return;
-      zarpActualizarMeta(z, doc.numPages);
       const page = await doc.getPage(1);
       if (token !== zarpPortadasToken) return;
       const base = page.getViewport({ scale: 1 });
@@ -639,18 +632,19 @@ function renderZarpazo() {
   if (!box) return;
   box.innerHTML = ZARPAZO.length ? ZARPAZO.map(z => {
     const titulo = zarpTitulo(z);
+    const enlace = zarpHref(z);
     return `<article class="zarp-card${z.pdf ? '' : ' zarp-sin-portada'}">
-      ${z.pdf ? `<button class="zarp-cover" type="button" data-openzarp="${esc(z.id)}" aria-label="Leer ${esc(titulo)}">
+      ${z.pdf ? `<a class="zarp-cover" href="${esc(enlace)}" data-zarp-open aria-label="Leer ${esc(titulo)}">
         <canvas class="zarp-cover-canvas" data-portada="${esc(z.id)}" width="660" height="1020" role="img" aria-label="Portada de ${esc(titulo)}"></canvas>
-      </button>` : ''}
+      </a>` : ''}
       <div class="zarp-info">
-        <span class="kick">Suplemento de Por la Anarquía</span>
-        <h3><button type="button" data-openzarp="${esc(z.id)}">${esc(titulo)}</button></h3>
-        <p class="meta" data-zarp-meta="${esc(z.id)}">${zarpMeta(z)}</p>
+        <span class="kick">PASQUÍN</span>
+        <h3><a href="${esc(enlace)}" data-zarp-open>${esc(titulo)}</a></h3>
+        <p class="meta">${zarpMeta(z)}</p>
         ${z.desc ? `<div class="zarp-desc body">${z.desc}</div>` : ''}
         <div class="zarp-actions">
-          <button class="btn" type="button" data-openzarp="${esc(z.id)}">Leer</button>
-          ${z.pdf ? `<a class="btn alt" href="${esc(z.pdf)}" target="_blank" rel="noopener">Abrir PDF</a>` : ''}
+          ${z.pdf ? `<a class="btn" href="${esc(enlace)}" data-zarp-open>Leer N°${esc(z.numero)}</a>` : ''}
+          ${z.pdf ? `<a class="btn alt" href="${esc(z.pdf)}" download>Descargar PDF</a>` : ''}
         </div>
       </div>
     </article>`;
@@ -743,7 +737,6 @@ async function zarpPrepararLector(z) {
     if (token !== zarpToken) return;
     if (doc.numPages < 2) throw new Error('El pasquín debe tener anverso y reverso');
     zarpTotal = 2;
-    zarpActualizarMeta(z, doc.numPages);
     const page = await doc.getPage(1);
     if (token !== zarpToken) return;
     const base = page.getViewport({ scale: 1 });
@@ -1051,6 +1044,13 @@ const RUTAS = [...VIEWS, 'zarpazo-leer'];
 const ES_PAGES = /\.github\.io$/i.test(location.hostname);
 const BASE = ES_PAGES ? '/porlaanarquia/' : '/';
 const hrefDe = v => ES_PAGES ? '#' + v : BASE + v;
+const zarpHref = z => hrefDe(`zarpazo/${z.numero}`);
+const zarpDeRuta = ruta => {
+  const m = /^zarpazo\/(\d+)$/.exec(ruta);
+  if (!m) return null;
+  const numero = Number(m[1]);
+  return ZARPAZO.find(z => Number(z.numero) === numero) || null;
+};
 
 function rutaActual() {
   if (ES_PAGES) return location.hash.replace(/^#\/?/, '');
@@ -1062,7 +1062,14 @@ function rutaActual() {
 function route() {
   const ruta = rutaActual();
   let v = ruta;
-  if (!RUTAS.includes(v)) {
+  const zRuta = zarpDeRuta(ruta);
+  if (zRuta) {
+    S.openZarp = zRuta.id;
+    v = 'zarpazo-leer';
+  } else if (/^zarpazo\/\d+$/.test(ruta)) {
+    go('zarpazo', true);
+    return;
+  } else if (!RUTAS.includes(v)) {
     v = 'portada';
     if (!ES_PAGES && ruta) history.replaceState(null, '', hrefDe('portada'));
   }
@@ -1111,6 +1118,7 @@ document.addEventListener('click', e => {
   else if (href.charAt(0) === '/' && href.indexOf('//') !== 0) ruta = href.slice(1);
   if (!ruta) return;
   e.preventDefault();
+  if (a.hasAttribute('data-zarp-open')) zarpFoco = a;
   go(ruta);
 });
 
@@ -1127,7 +1135,12 @@ document.addEventListener('click', e => {
   if (t.dataset.open) { S.open = t.dataset.open; return go('noticias'); }
   if (t.dataset.openrec) { S.openRec = t.dataset.openrec; return go('recorte'); }
   if ('gorec' in t.dataset) { S.openRec = null; return go('recortes'); }
-  if (t.dataset.openzarp) { zarpFoco = t; S.openZarp = t.dataset.openzarp; return go('zarpazo-leer'); }
+  if (t.dataset.openzarp) {
+    const z = ZARPAZO.find(x => x.id === t.dataset.openzarp);
+    zarpFoco = t;
+    if (z) { S.openZarp = z.id; return go(`zarpazo/${z.numero}`); }
+    return;
+  }
   if ('closezarp' in t.dataset) { S.openZarp = null; return go('zarpazo'); }
   if ('close' in t.dataset) { S.open = null; renderReader(); return window.scrollTo(0, 0); }
   if (t.dataset.cat) { S.cat = t.dataset.cat; return renderNews(); }

@@ -60,8 +60,8 @@ La portada se arma sola con los datos, sin tocar HTML:
 Dos nombres visibles no coinciden con los archivos internos, que se conservan
 para no romper enlaces ni el CMS: `agenda.json` se muestra como **Eventos** (con
 «agenda» como alias en el texto y la ruta `#agenda`) y `recortes.json` se
-muestra como **Lecturas** (con la ruta `#recortes`). **Zarpazo** (el suplemento
-de Por la Anarquía) usa la ruta `/zarpazo` y se edita en `datos/zarpazo.json`.
+muestra como **Lecturas** (con la ruta `#recortes`). **Zarpazo** (el pasquín)
+usa la ruta `/zarpazo` y se edita en `datos/zarpazo.json`.
 
 ## Formato de los textos
 
@@ -144,10 +144,10 @@ Fuera del CMS se pueden copiar a mano a `assets/` y escribir la ruta. El
 validador avisa si la imagen no existe. No hay compresión automática: conviene
 subir WebP o JPG de hasta 1600 px y unos 300 KB.
 
-### Zarpazo (suplemento)
+### Zarpazo (pasquín)
 
-La pestaña **Zarpazo** reúne los números del suplemento de Por la Anarquía, el
-pasquín de crítica anárquica. Cada entrada de `datos/zarpazo.json` tiene:
+La pestaña **Zarpazo** reúne los números del pasquín. Cada entrada de
+`datos/zarpazo.json` tiene:
 
 - `numero` — número del pasquín (0, 1, 2…).
 - `tema` — palabra del número (`Agua`, `Fuego`…), que se muestra en mayúsculas.
@@ -157,10 +157,11 @@ pasquín de crítica anárquica. Cada entrada de `datos/zarpazo.json` tiene:
 - `descripcion` — texto breve opcional en Markdown.
 - `id` — identificador único opcional; se genera solo con el número y el tema.
 
-La lista muestra `Zarpazo · N°0 · AGUA`, la portada dibujada desde la primera
-página del PDF, el lugar, el mes y la cantidad de caras, con **Leer** y
-**Abrir PDF**. **Leer** abre un modal (`/zarpazo-leer`) que contiene **solo la
-hoja**: sin cabecera, título, botones, flechas, puntos ni contador visibles. La
+La lista muestra el descriptor **PASQUÍN**, `Zarpazo · N°0 · AGUA`, la portada
+dibujada desde la primera página del PDF, el lugar y el mes, con **Leer N°0**
+(enlace a `/zarpazo/0`) y **Descargar PDF** (descarga directa). La ruta
+`/zarpazo/<numero>` abre el lector en un modal que contiene **solo la hoja**:
+sin cabecera, título, botones, flechas, puntos ni contador visibles. La
 hoja es un panfleto de una sola hoja con dos caras que gira sobre su centro
 con un resorte amortiguado: al dar la vuelta se ve el anverso actual y luego su
 reverso, sin bisagra de cuadernillo; se flexiona en seis franjas, y la luz y
@@ -172,8 +173,9 @@ Atrás del navegador. Las caras se dibujan directamente desde el PDF con pdf.js
 (autoalojado, sin CDNs) a la resolución física de la pantalla y con
 sobrerrender de 2× en pantallas de 1×, en un canvas interno
 que no se enlaza ni se ofrece como imagen descargable. El PDF es la única copia
-portable y se abre o descarga desde la tarjeta de la lista (**Abrir PDF**); no
-se incrusta en un `iframe` (el CSP del sitio bloquea `object`).
+portable y se descarga directamente desde la tarjeta de la lista
+(**Descargar PDF**); no se incrusta en un `iframe` (el CSP del sitio bloquea
+`object`).
 
 Para sumar un número nuevo:
 
@@ -457,6 +459,6 @@ Luego abrir `http://localhost:8001`.
 ## Estado
 
 El contenido vive en `datos/*.json` y se edita con Pages CMS. El archivo del
-WordPress antiguo (2016–2019) quedó migrado, la sección **Zarpazo** (suplemento)
+WordPress antiguo (2016–2019) quedó migrado, la sección **Zarpazo** (pasquín)
 está en beta a la espera del visto bueno y el correo de contacto ya es el
 definitivo.
