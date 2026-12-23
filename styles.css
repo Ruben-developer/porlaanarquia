@@ -306,92 +306,25 @@ body.zarp-modal-open { overflow: hidden; }
 .zarp-error { position: relative; z-index: 1; grid-area: 1 / 1; max-width: 32ch; margin: 0; color: #f3ead8; font-size: 15px; line-height: 1.5; text-align: center; }
 .zarp-error[hidden] { display: none; }
 .zarp-stage { position: relative; z-index: 1; grid-area: 1 / 1; perspective: 2200px; perspective-origin: 50% 46%; touch-action: none; }
-.zarp-flipbook { position: relative; width: min(calc(100vw - 28px), 560px, calc(88vh * var(--zarp-ratio, .647))); width: min(calc(100vw - 28px), 560px, calc(88dvh * var(--zarp-ratio, .647))); aspect-ratio: var(--zarp-ratio, .647); transform-style: preserve-3d; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.zarp-flipbook { position: relative; width: min(calc(100vw - 28px), 560px, calc(88vh * var(--zarp-ratio, .647))); width: min(calc(100vw - 28px), 560px, calc(88dvh * var(--zarp-ratio, .647))); aspect-ratio: var(--zarp-ratio, .647); transform-style: preserve-3d; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
+.zarp-flipbook.is-arrastrando { cursor: grabbing; }
 .zarp-flipbook[hidden] { display: none; }
 
 /* Panfleto: una sola hoja con dos caras (anverso y reverso) que gira sobre su
-   centro. Las seis franjas anidadas de cada cara se flexionan al pasar para no
-   moverse como una tabla rígida. */
-.zarp-leaf { position: absolute; inset: 0; transform-origin: 50% 50%; transform-style: preserve-3d; pointer-events: none; }
-.zarp-cara { position: absolute; inset: 0; background: transparent; transform-style: preserve-3d; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 18px 42px rgba(0, 0, 0, .38); }
+   centro. El ángulo, la flexión de las seis franjas y la sombra los mueve el
+   resorte de app.js (requestAnimationFrame) para que el papel acompañe el
+   gesto y no se sienta como una tabla. */
+.zarp-leaf { position: absolute; inset: 0; transform-origin: 50% 50%; transform-style: preserve-3d; pointer-events: none; will-change: transform; }
+.zarp-cara { position: absolute; inset: 0; background: transparent; transform-style: preserve-3d; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: var(--zarp-sombra, 0 18px 42px rgba(0, 0, 0, .38)); }
 .zarp-frente { visibility: visible; }
 .zarp-reverso { transform: rotateY(180deg); visibility: hidden; }
-.zarp-cara::after { content: ""; position: absolute; inset: 0; opacity: 0; pointer-events: none;
+.zarp-cara::after { content: ""; position: absolute; inset: 0; opacity: var(--zarp-luz, 0); pointer-events: none;
   background: linear-gradient(90deg, rgba(255, 248, 222, .05) 0%, rgba(0, 0, 0, .08) 32%, rgba(0, 0, 0, .3) 78%, rgba(0, 0, 0, .16) 100%); }
 .zarp-cara > .zarp-fold { width: calc(100% / 6); }
 .zarp-fold { position: absolute; top: 0; left: 0; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; }
 .zarp-fold .zarp-fold { left: 100%; width: 100%; }
 .zarp-slice { position: absolute; inset: 0 -1px 0 0; overflow: hidden; background: #fff; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .zarp-slice img { position: absolute; top: 0; height: 100%; max-width: none; display: block; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
-
-@keyframes zarp-hoja-adelante {
-  0% { transform: translateZ(0) rotateY(0deg) rotateZ(0deg); }
-  26% { transform: translateZ(30px) rotateY(-32deg) rotateZ(-1.1deg); }
-  62% { transform: translateZ(26px) rotateY(-118deg) rotateZ(-1.5deg); }
-  100% { transform: translateZ(0) rotateY(-180deg) rotateZ(0deg); }
-}
-@keyframes zarp-hoja-vuelta {
-  0% { transform: translateZ(0) rotateY(-180deg) rotateZ(0deg); }
-  38% { transform: translateZ(26px) rotateY(-118deg) rotateZ(-1.5deg); }
-  74% { transform: translateZ(30px) rotateY(-32deg) rotateZ(-1.1deg); }
-  100% { transform: translateZ(0) rotateY(0deg) rotateZ(0deg); }
-}
-@keyframes zarp-flexion-adelante {
-  0% { transform: rotateY(0deg); }
-  30% { transform: rotateY(2.1deg); }
-  64% { transform: rotateY(-2.6deg); }
-  82% { transform: rotateY(1.2deg); }
-  100% { transform: rotateY(0deg); }
-}
-@keyframes zarp-flexion-vuelta {
-  0% { transform: rotateY(0deg); }
-  30% { transform: rotateY(-2.1deg); }
-  64% { transform: rotateY(2.4deg); }
-  82% { transform: rotateY(-1deg); }
-  100% { transform: rotateY(0deg); }
-}
-@keyframes zarp-luz-hoja {
-  0% { opacity: 0; }
-  50% { opacity: .9; }
-  100% { opacity: 0; }
-}
-@keyframes zarp-sombra-cara {
-  0% { box-shadow: 0 18px 42px rgba(0, 0, 0, .38); }
-  45% { box-shadow: 0 34px 70px rgba(0, 0, 0, .55); }
-  100% { box-shadow: 0 18px 42px rgba(0, 0, 0, .38); }
-}
-/* La cara que no mira al frente se oculta de forma explícita al cruzar el
-   canto; así nunca se apilan las dos caras ni se ve el reverso espejado. */
-@keyframes zarp-vis-frente-adelante {
-  0% { visibility: visible; }
-  50%, 100% { visibility: hidden; }
-}
-@keyframes zarp-vis-reverso-adelante {
-  0% { visibility: hidden; }
-  50%, 100% { visibility: visible; }
-}
-@keyframes zarp-vis-frente-vuelta {
-  0% { visibility: hidden; }
-  50%, 100% { visibility: visible; }
-}
-@keyframes zarp-vis-reverso-vuelta {
-  0% { visibility: visible; }
-  50%, 100% { visibility: hidden; }
-}
-.zarp-flipbook.is-adelante .zarp-frente { animation: zarp-vis-frente-adelante 760ms step-end both, zarp-sombra-cara 760ms ease both; }
-.zarp-flipbook.is-adelante .zarp-reverso { animation: zarp-vis-reverso-adelante 760ms step-end both, zarp-sombra-cara 760ms ease both; }
-.zarp-flipbook.is-vuelta .zarp-frente { animation: zarp-vis-frente-vuelta 760ms step-end both, zarp-sombra-cara 760ms ease both; }
-.zarp-flipbook.is-vuelta .zarp-reverso { animation: zarp-vis-reverso-vuelta 760ms step-end both, zarp-sombra-cara 760ms ease both; }
-.zarp-flipbook.is-adelante .zarp-leaf { animation: zarp-hoja-adelante 760ms cubic-bezier(.32, .08, .25, 1) both; }
-.zarp-flipbook.is-adelante .zarp-fold .zarp-fold { animation: zarp-flexion-adelante 760ms cubic-bezier(.37, .06, .3, 1) both; }
-.zarp-flipbook.is-adelante .zarp-cara::after { animation: zarp-luz-hoja 760ms ease both; }
-.zarp-flipbook.is-vuelta .zarp-leaf { animation: zarp-hoja-vuelta 760ms cubic-bezier(.32, .08, .25, 1) both; }
-.zarp-flipbook.is-vuelta .zarp-fold .zarp-fold { animation: zarp-flexion-vuelta 760ms cubic-bezier(.37, .06, .3, 1) both; }
-.zarp-flipbook.is-vuelta .zarp-cara::after { animation: zarp-luz-hoja 760ms ease both; }
-@media (prefers-reduced-motion: reduce) {
-  .zarp-leaf, .zarp-fold, .zarp-cara, .zarp-cara::after { animation: none !important; }
-  .zarp-cara::after { opacity: 0; }
-}
 @media (max-width: 640px) {
   .zarp-modal { padding: 10px; }
   .zarp-flipbook { width: min(calc(100vw - 20px), 560px, calc(88vh * var(--zarp-ratio, .647))); width: min(calc(100vw - 20px), 560px, calc(88dvh * var(--zarp-ratio, .647))); }

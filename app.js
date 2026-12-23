@@ -487,13 +487,27 @@ const zarpMeta = (z, caras) => {
 };
 
 const ZARP_PLIEGUES = 6;
-const ZARP_DURACION = 760;
+const ZARP_ANG_REVERSO = -180;
+/* Resorte del giro y resorte de la flexión del papel (grados y grados/s). */
+const ZARP_RESORTE_K = 55;
+const ZARP_RESORTE_C = 13;
+const ZARP_FLEX_K = 120;
+const ZARP_FLEX_C = 12;
 const zarpSinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let zarpActualId = null, zarpPagina = 0, zarpTotal = 0, zarpGirando = false, zarpTimer = null, zarpFoco = null;
-let zarpSuprimirClick = false, zarpInicioToque = null;
+const zarpStageEl = $('#zarpStage');
+const zarpBookEl = $('#zarpFlipbook');
+const zarpLeafEl = $('#zarpLeaf');
+const zarpFrenteEl = $('#zarpFrente');
+const zarpReversoEl = $('#zarpReverso');
+
+let zarpActualId = null, zarpCara = 0, zarpObjetivo = 0, zarpAngulo = 0, zarpVel = 0;
+let zarpFlexion = 0, zarpFlexionVel = 0, zarpDireccion = 1;
+let zarpAnimando = false, zarpRAF = 0, zarpUltimoCuadro = 0;
+let zarpArrastre = null, zarpFoco = null;
 let zarpToken = 0, zarpAnchoCache = 0, zarpPortadasToken = 0, zarpResizeTimer = null;
-let zarpPdfLib = null;
+let zarpPdfLib = null, zarpTotal = 0;
+let zarpPlieguesFrente = [], zarpPlieguesReverso = [];
 const zarpRenderCache = new Map();
 const zarpDocs = new Map();
 
@@ -529,8 +543,7 @@ function zarpCargarDoc(url) {
 }
 
 function zarpAnchoRender() {
-  const book = $('#zarpFlipbook');
-  const css = book ? book.getBoundingClientRect().width : 0;
+  const css = zarpBookEl ? zarpBookEl.getBoundingClientRect().width : 0;
   const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   return Math.max(540, Math.min(1800, Math.round((css || 540) * dpr)));
 }
@@ -640,8 +653,6 @@ function renderZarpazo() {
 /* La hoja se arma con franjas verticales anidadas: cada una gira un poco
    respecto de la anterior alrededor de su borde izquierdo. Así el papel se
    flexiona al girar, en vez de moverse como una tabla rígida. */
-/* Espera a que las imágenes de las caras estén decodificadas antes de
-   pintarlas o animarlas, para que el giro no muestre un destello blanco. */
 async function zarpPrecargar(urls) {
   await Promise.all(urls.filter(Boolean).map(async url => {
     const im = new Image();
@@ -668,67 +679,60 @@ function zarpAnunciar() {
   const estado = $('#zarpEstado');
   if (!estado) return;
   if (!zarpTotal) { estado.textContent = ''; return; }
-  if (zarpTotal === 2) {
-    estado.textContent = zarpPagina === 0 ? 'Anverso (cara 1 de 2)' : 'Reverso (cara 2 de 2)';
-  } else {
-    estado.textContent = `Cara ${zarpPagina + 1} de ${zarpTotal}`;
-  }
+  estado.textContent = zarpCara === 0 ? 'Anverso' : 'Reverso';
 }
 
 function zarpFallo(e) {
   console.warn('No se pudo mostrar Zarpazo:', e);
-  const book = $('#zarpFlipbook');
-  if (book) book.hidden = true;
+  zarpCancelarAnimacion();
+  zarpTotal = 0;
+  if (zarpBookEl) zarpBookEl.hidden = true;
   const err = $('#zarpError');
   if (err) err.hidden = false;
-  zarpGirando = false;
   const estado = $('#zarpEstado');
   if (estado) estado.textContent = 'No se pudo mostrar el pasquín.';
 }
 
-/* Estado de reposo: el anverso muestra la cara actual y el reverso la siguiente.
-   El reverso queda oculto detrás hasta que la hoja gira. */
-async function zarpPintarReposo(z, indice, token) {
+/* La hoja solo tiene dos caras: anverso (página 1) y reverso (página 2).
+   Ambas se dibujan al abrir para que dar la vuelta sea inmediato. */
+async function zarpPintarCaras(z, token) {
   const ancho = zarpAnchoRender();
   zarpAsegurarAncho(ancho);
   const [frente, reverso] = await Promise.all([
-    zarpPaginaURL(z, indice, ancho),
-    indice + 1 < zarpTotal ? zarpPaginaURL(z, indice + 1, ancho) : Promise.resolve('')
+    zarpPaginaURL(z, 0, ancho),
+    zarpPaginaURL(z, 1, ancho)
   ]);
   if (token !== zarpToken) return;
   await zarpPrecargar([frente, reverso]);
   if (token !== zarpToken) return;
-  const book = $('#zarpFlipbook');
-  if (book) {
-    book.classList.remove('is-adelante', 'is-vuelta');
-    book.hidden = false;
-  }
-  zarpPintarCara($('#zarpFrente'), frente);
-  zarpPintarCara($('#zarpReverso'), reverso);
+  zarpPintarCara(zarpFrenteEl, frente);
+  zarpPintarCara(zarpReversoEl, reverso);
+  zarpPlieguesFrente = zarpFrenteEl ? [...zarpFrenteEl.querySelectorAll('.zarp-fold')] : [];
+  zarpPlieguesReverso = zarpReversoEl ? [...zarpReversoEl.querySelectorAll('.zarp-fold')] : [];
+  if (zarpBookEl) zarpBookEl.hidden = false;
   const err = $('#zarpError');
   if (err) err.hidden = true;
-  zarpGirando = false;
+  zarpDibujarCara();
   zarpAnunciar();
 }
 
 async function zarpPrepararLector(z) {
   const token = ++zarpToken;
-  const book = $('#zarpFlipbook');
-  if (book) book.hidden = true;
+  zarpCancelarAnimacion();
+  if (zarpBookEl) zarpBookEl.hidden = true;
   const err = $('#zarpError');
   if (err) err.hidden = true;
   try {
     const doc = await zarpCargarDoc(z.pdf);
     if (token !== zarpToken) return;
-    zarpTotal = doc.numPages;
-    if (!zarpTotal) throw new Error('El PDF no tiene páginas');
-    zarpActualizarMeta(z, zarpTotal);
-    if (zarpPagina >= zarpTotal) zarpPagina = 0;
+    if (doc.numPages < 2) throw new Error('El pasquín debe tener anverso y reverso');
+    zarpTotal = 2;
+    zarpActualizarMeta(z, doc.numPages);
     const page = await doc.getPage(1);
     if (token !== zarpToken) return;
     const base = page.getViewport({ scale: 1 });
-    if (book) book.style.setProperty('--zarp-ratio', String(base.width / base.height));
-    await zarpPintarReposo(z, zarpPagina, token);
+    if (zarpBookEl) zarpBookEl.style.setProperty('--zarp-ratio', String(base.width / base.height));
+    await zarpPintarCaras(z, token);
   } catch (e) {
     if (token !== zarpToken) return;
     zarpFallo(e);
@@ -739,21 +743,23 @@ function renderZarpazoLeer() {
   const z = ZARPAZO.find(x => x.id === S.openZarp);
   if (!z) return;
   zarpActualId = z.id;
-  zarpPagina = 0;
-  clearTimeout(zarpTimer);
-  zarpGirando = false;
+  zarpCancelarAnimacion();
   zarpTotal = 0;
+  zarpCara = 0;
+  zarpObjetivo = 0;
+  zarpAngulo = 0;
+  zarpVel = 0;
+  zarpFlexion = 0;
+  zarpFlexionVel = 0;
+  zarpDireccion = 1;
+  zarpPlieguesFrente = [];
+  zarpPlieguesReverso = [];
 
   const modal = $('#zarpModal');
   if (modal) modal.setAttribute('aria-label', zarpTitulo(z));
-
-  const book = $('#zarpFlipbook');
-  if (book) {
-    book.classList.remove('is-adelante', 'is-vuelta');
-    book.hidden = true;
-  }
-  zarpPintarCara($('#zarpFrente'), '');
-  zarpPintarCara($('#zarpReverso'), '');
+  if (zarpBookEl) zarpBookEl.hidden = true;
+  zarpPintarCara(zarpFrenteEl, '');
+  zarpPintarCara(zarpReversoEl, '');
   const err = $('#zarpError');
   if (err) err.hidden = true;
   const estado = $('#zarpEstado');
@@ -762,83 +768,218 @@ function renderZarpazoLeer() {
   zarpPrepararLector(z);
 }
 
-/* Giro de panfleto: una sola hoja de dos caras alrededor del centro. Para
-   avanzar, el anverso actual gira 0→-180° y deja a la vista su reverso. Para
-   retroceder se prepara la cara destino al frente y la actual al reverso, y se
-   anima -180°→0°, devolviendo la hoja a su anverso. */
-async function zarpGirarA(destino) {
-  if (zarpGirando || !zarpTotal) return;
-  const z = ZARPAZO.find(x => x.id === S.openZarp);
-  if (!z) return;
-  const total = zarpTotal;
-  if (destino < 0 || destino >= total || destino === zarpPagina) return;
+/* Dibujo de la hoja: un solo elemento gira sobre su centro con un resorte
+   amortiguado; las franjas se curvan según la velocidad y la sombra y la luz
+   acompañan el movimiento. La cara que no mira al frente se oculta a mano al
+   cruzar el canto para que nunca se apilen ni se vea el reverso espejado. */
+function zarpDibujarCara() {
+  if (!zarpBookEl || !zarpLeafEl) return;
+  const rad = zarpAngulo * Math.PI / 180;
+  const absSen = Math.abs(Math.sin(rad));
+  const lift = absSen * 46;
+  const tiltZ = Math.max(-1.5, Math.min(1.5, -zarpVel * 0.0024)) * absSen;
+  const tiltX = absSen * 0.7;
+  zarpLeafEl.style.transform = `translateZ(${lift.toFixed(2)}px) rotateY(${zarpAngulo.toFixed(3)}deg) rotateZ(${tiltZ.toFixed(3)}deg) rotateX(${tiltX.toFixed(3)}deg)`;
+  const mostrarReverso = zarpAngulo <= -90;
+  if (zarpFrenteEl) zarpFrenteEl.style.visibility = mostrarReverso ? 'hidden' : 'visible';
+  if (zarpReversoEl) zarpReversoEl.style.visibility = mostrarReverso ? 'visible' : 'hidden';
+  const flexFrente = `rotateY(${zarpFlexion.toFixed(3)}deg)`;
+  for (const pl of zarpPlieguesFrente) pl.style.transform = flexFrente;
+  const flexReverso = `rotateY(${(-zarpFlexion).toFixed(3)}deg)`;
+  for (const pl of zarpPlieguesReverso) pl.style.transform = flexReverso;
+  zarpBookEl.style.setProperty('--zarp-luz', (absSen * 0.85).toFixed(3));
+  const sombraY = 18 + absSen * 28;
+  const sombraBlur = 42 + absSen * 44;
+  const sombraAlfa = (0.38 + absSen * 0.12).toFixed(2);
+  zarpLeafEl.style.setProperty('--zarp-sombra', `0 ${sombraY.toFixed(1)}px ${sombraBlur.toFixed(1)}px rgba(0, 0, 0, ${sombraAlfa})`);
+}
 
-  const book = $('#zarpFlipbook');
-  if (!book) return;
-  const desde = zarpPagina;
+function zarpFlexionObjetivo() {
+  const absSen = Math.abs(Math.sin(zarpAngulo * Math.PI / 180));
+  return Math.max(-5, Math.min(5, -zarpVel * 0.0072 + zarpDireccion * absSen * 0.9));
+}
 
-  if (zarpSinMovimiento()) {
-    zarpPagina = destino;
-    const token = ++zarpToken;
-    try { await zarpPintarReposo(z, destino, token); }
-    catch (e) { if (token === zarpToken) zarpFallo(e); }
-    return;
-  }
-
-  zarpGirando = true;
-  const token = ++zarpToken;
-  clearTimeout(zarpTimer);
-  const ancho = zarpAnchoRender();
-  const avanza = destino > desde;
-  try {
-    zarpAsegurarAncho(ancho);
-    const [urlDesde, urlDestino] = await Promise.all([
-      zarpPaginaURL(z, desde, ancho),
-      zarpPaginaURL(z, destino, ancho)
-    ]);
-    if (token !== zarpToken) return;
-    await zarpPrecargar([urlDesde, urlDestino]);
-    if (token !== zarpToken) return;
-
-    book.classList.remove('is-adelante', 'is-vuelta');
-    zarpPintarCara($('#zarpFrente'), avanza ? urlDesde : urlDestino);
-    zarpPintarCara($('#zarpReverso'), avanza ? urlDestino : urlDesde);
-    void book.offsetWidth;
-    book.classList.add(avanza ? 'is-adelante' : 'is-vuelta');
-
-    zarpTimer = setTimeout(() => {
-      if (token !== zarpToken) return;
-      zarpPagina = destino;
-      if (avanza) {
-        zarpPintarCara($('#zarpFrente'), urlDestino);
-        if (destino + 1 >= total) zarpPintarCara($('#zarpReverso'), '');
-      }
-      book.classList.remove('is-adelante', 'is-vuelta');
-      zarpGirando = false;
-      zarpAnunciar();
-
-      // Deja el reverso listo con la cara siguiente para el próximo giro.
-      if (avanza && destino + 1 < total) {
-        if (zarpAnchoRender() !== ancho) {
-          zarpPintarReposo(z, destino, token).catch(e => { if (token === zarpToken) zarpFallo(e); });
-          return;
-        }
-        zarpPaginaURL(z, destino + 1, ancho)
-          .then(url => {
-            if (token !== zarpToken || zarpGirando || zarpPagina !== destino) return;
-            zarpPintarCara($('#zarpReverso'), url);
-          })
-          .catch(() => {});
-      }
-    }, ZARP_DURACION + 40);
-  } catch (e) {
-    if (token !== zarpToken) return;
-    zarpFallo(e);
+function zarpIntegrarFlexion(dt) {
+  const pasos = Math.max(1, Math.ceil(dt / (1 / 120)));
+  const h = dt / pasos;
+  for (let i = 0; i < pasos; i++) {
+    const objetivoFlex = zarpFlexionObjetivo();
+    const a = -ZARP_FLEX_K * (zarpFlexion - objetivoFlex) - ZARP_FLEX_C * zarpFlexionVel;
+    zarpFlexionVel += a * h;
+    zarpFlexion += zarpFlexionVel * h;
   }
 }
 
-function zarpMover(delta) {
-  zarpGirarA(zarpPagina + delta);
+function zarpCuadro(t) {
+  zarpRAF = 0;
+  if (!zarpAnimando) return;
+  const ahora = typeof t === 'number' ? t : performance.now();
+  let dt = zarpUltimoCuadro ? (ahora - zarpUltimoCuadro) / 1000 : 1 / 60;
+  zarpUltimoCuadro = ahora;
+  dt = Math.max(0.001, Math.min(0.05, dt));
+  const pasos = Math.max(1, Math.ceil(dt / (1 / 120)));
+  const h = dt / pasos;
+  let asentado = Math.abs(zarpAngulo - zarpObjetivo) < 0.25 && Math.abs(zarpVel) < 14;
+  for (let i = 0; i < pasos; i++) {
+    if (!asentado) {
+      const a = -ZARP_RESORTE_K * (zarpAngulo - zarpObjetivo) - ZARP_RESORTE_C * zarpVel;
+      zarpVel += a * h;
+      zarpAngulo += zarpVel * h;
+      if (Math.abs(zarpAngulo - zarpObjetivo) < 0.25 && Math.abs(zarpVel) < 14) asentado = true;
+    }
+  }
+  if (asentado) {
+    zarpAngulo = zarpObjetivo;
+    zarpVel = 0;
+  }
+  zarpIntegrarFlexion(dt);
+  if (asentado && Math.abs(zarpFlexion) < 0.12 && Math.abs(zarpFlexionVel) < 8) {
+    zarpFlexion = 0;
+    zarpFlexionVel = 0;
+    zarpDibujarCara();
+    zarpAnimando = false;
+    zarpUltimoCuadro = 0;
+    zarpAnunciar();
+    return;
+  }
+  zarpDibujarCara();
+  zarpRAF = requestAnimationFrame(zarpCuadro);
+}
+
+function zarpAsentar() {
+  if (zarpRAF) { cancelAnimationFrame(zarpRAF); zarpRAF = 0; }
+  zarpArrastre = null;
+  if (zarpBookEl) zarpBookEl.classList.remove('is-arrastrando');
+  zarpAngulo = zarpObjetivo;
+  zarpVel = 0;
+  zarpFlexion = 0;
+  zarpFlexionVel = 0;
+  zarpAnimando = false;
+  zarpUltimoCuadro = 0;
+  zarpDibujarCara();
+  zarpAnunciar();
+}
+
+function zarpCancelarAnimacion() {
+  if (zarpRAF) { cancelAnimationFrame(zarpRAF); zarpRAF = 0; }
+  zarpAnimando = false;
+  zarpUltimoCuadro = 0;
+  zarpArrastre = null;
+  if (zarpBookEl) zarpBookEl.classList.remove('is-arrastrando');
+}
+
+function zarpIniciarResorte() {
+  if (!zarpTotal) return;
+  if (zarpSinMovimiento()) { zarpAsentar(); return; }
+  zarpAnimando = true;
+  if (!zarpRAF) {
+    zarpUltimoCuadro = 0;
+    zarpRAF = requestAnimationFrame(zarpCuadro);
+  }
+}
+
+function zarpIrA(cara) {
+  if (!zarpTotal) return;
+  const destino = cara === 1 ? 1 : 0;
+  if (destino === zarpCara) return;
+  zarpCara = destino;
+  zarpObjetivo = destino ? ZARP_ANG_REVERSO : 0;
+  zarpDireccion = destino ? 1 : -1;
+  zarpIniciarResorte();
+}
+
+function zarpAlternar() {
+  zarpIrA(zarpCara === 0 ? 1 : 0);
+}
+
+function zarpIniciarArrastre(e) {
+  if (!zarpTotal || zarpArrastre) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  zarpArrastre = {
+    id: e.pointerId,
+    tipo: e.pointerType,
+    x0: e.clientX,
+    y0: e.clientY,
+    ang0: zarpAngulo,
+    inicioCara: zarpAngulo <= -90 ? 1 : 0,
+    movido: false,
+    vel: 0,
+    ultimoT: performance.now()
+  };
+  try { if (zarpBookEl) zarpBookEl.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ }
+}
+
+function zarpMoverArrastre(e) {
+  const a = zarpArrastre;
+  if (!a || e.pointerId !== a.id) return;
+  const dx = e.clientX - a.x0;
+  const dy = e.clientY - a.y0;
+  if (!a.movido) {
+    if (Math.abs(dx) < 6) return;
+    if (a.tipo !== 'mouse' && Math.abs(dy) > Math.abs(dx)) return;
+    if (zarpSinMovimiento()) return;
+    a.movido = true;
+    if (zarpRAF) { cancelAnimationFrame(zarpRAF); zarpRAF = 0; }
+    zarpAnimando = false;
+    zarpUltimoCuadro = 0;
+    if (zarpBookEl) zarpBookEl.classList.add('is-arrastrando');
+  }
+  if (e.cancelable) e.preventDefault();
+  const ancho = zarpBookEl ? zarpBookEl.getBoundingClientRect().width : 0;
+  if (!ancho) return;
+  let ang = a.ang0 + (dx / ancho) * 180 * 1.18;
+  ang = Math.max(ZARP_ANG_REVERSO, Math.min(0, ang));
+  const ahora = performance.now();
+  const pausa = ahora - a.ultimoT;
+  if (pausa > 100) a.vel = 0;
+  const dt = Math.max(0.001, Math.min(0.05, pausa / 1000));
+  const delta = ang - zarpAngulo;
+  if (Math.abs(delta) > 0.005) {
+    const v = delta / dt;
+    a.vel = a.vel * 0.65 + v * 0.35;
+    a.ultimoT = ahora;
+  }
+  zarpAngulo = ang;
+  zarpVel = Math.max(-900, Math.min(900, a.vel));
+  zarpDireccion = dx < 0 ? 1 : -1;
+  zarpIntegrarFlexion(dt);
+  zarpDibujarCara();
+}
+
+function zarpSoltarArrastre(e, cancelado) {
+  const a = zarpArrastre;
+  if (!a || e.pointerId !== a.id) return;
+  zarpArrastre = null;
+  if (zarpBookEl) zarpBookEl.classList.remove('is-arrastrando');
+  if (!a.movido) {
+    if (cancelado) return;
+    const dx = e.clientX - a.x0;
+    const dy = e.clientY - a.y0;
+    if (a.tipo !== 'mouse' && dy >= 80 && dy > Math.abs(dx) * 1.4) {
+      S.openZarp = null;
+      go('zarpazo');
+      return;
+    }
+    zarpAlternar();
+    return;
+  }
+  if (cancelado) {
+    zarpCara = a.inicioCara;
+    zarpObjetivo = zarpCara ? ZARP_ANG_REVERSO : 0;
+    zarpDireccion = zarpCara ? 1 : -1;
+    zarpVel = 0;
+    zarpIniciarResorte();
+    return;
+  }
+  const ahora = performance.now();
+  const vel = ahora - a.ultimoT > 120 ? 0 : a.vel;
+  const pred = zarpAngulo + vel * 0.14;
+  const destino = pred < -90 ? 1 : 0;
+  zarpCara = destino;
+  zarpObjetivo = destino ? ZARP_ANG_REVERSO : 0;
+  zarpDireccion = destino ? 1 : -1;
+  zarpVel = Math.max(-750, Math.min(750, vel));
+  zarpIniciarResorte();
 }
 
 function abrirModalZarpazo() {
@@ -858,15 +999,14 @@ function cerrarModalZarpazo() {
   document.body.classList.remove('zarp-modal-open');
   const sheet = $('.sheet');
   if (sheet) sheet.inert = false;
-  clearTimeout(zarpTimer);
+  zarpCancelarAnimacion();
   zarpToken++;
-  zarpGirando = false;
-  zarpInicioToque = null;
   if (zarpFoco && typeof zarpFoco.focus === 'function' && document.contains(zarpFoco)) {
     zarpFoco.focus({ preventScroll: true });
   }
   zarpFoco = null;
 }
+
 
 /* Render: comunicados */
 function renderComs() {
@@ -999,55 +1139,27 @@ $('#form').addEventListener('submit', e => {
   $('#status').textContent = 'Se abrirá tu cliente de correo con el mensaje listo para enviar.';
 });
 
-/* Lector de Zarpazo: clic en las mitades de la hoja, deslizamiento, teclado y
-   sin menú de imagen. Sin controles visibles dentro del modal. */
+/* Lector de Zarpazo: la hoja entera responde al clic o toque, se puede
+   arrastrar con el puntero, deslizar el dedo, usar el teclado y cerrar
+   tocando fuera o deslizando hacia abajo. Sin controles visibles. */
 document.addEventListener('keydown', e => {
   const modal = $('#zarpModal');
   if (!modal || modal.hidden) return;
   if (e.key === 'Escape') { e.preventDefault(); S.openZarp = null; return go('zarpazo'); }
-  if (e.key === 'ArrowRight') { e.preventDefault(); return zarpMover(1); }
-  if (e.key === 'ArrowLeft') { e.preventDefault(); return zarpMover(-1); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); return zarpIrA(1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); return zarpIrA(0); }
 });
-const zarpStage = $('#zarpStage');
-const zarpBook = $('#zarpFlipbook');
-if (zarpStage && zarpBook) {
+if (zarpStageEl && zarpBookEl) {
   const bloquear = e => e.preventDefault();
-  zarpStage.addEventListener('contextmenu', bloquear);
-  zarpStage.addEventListener('dragstart', bloquear);
+  zarpStageEl.addEventListener('contextmenu', bloquear);
+  zarpStageEl.addEventListener('dragstart', bloquear);
 
-  // Clic o toque: mitad izquierda retrocede, mitad derecha avanza.
-  zarpBook.addEventListener('click', e => {
-    if (zarpSuprimirClick) { zarpSuprimirClick = false; return; }
-    const r = zarpBook.getBoundingClientRect();
-    if (!r.width) return;
-    zarpMover(e.clientX - r.left < r.width / 2 ? -1 : 1);
-  });
-
-  // Deslizar en horizontal pasa de hoja; hacia abajo cierra.
-  window.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse') return;
-    if (!zarpStage.contains(e.target)) return;
-    zarpInicioToque = { id: e.pointerId, x: e.clientX, y: e.clientY };
-  }, { passive: true });
-  window.addEventListener('pointerup', e => {
-    if (!zarpInicioToque || e.pointerId !== zarpInicioToque.id) return;
-    const dx = e.clientX - zarpInicioToque.x;
-    const dy = e.clientY - zarpInicioToque.y;
-    zarpInicioToque = null;
-    if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy)) {
-      zarpSuprimirClick = true;
-      setTimeout(() => { zarpSuprimirClick = false; }, 380);
-      zarpMover(dx < 0 ? 1 : -1);
-    } else if (dy >= 80 && dy > Math.abs(dx) * 1.4) {
-      zarpSuprimirClick = true;
-      setTimeout(() => { zarpSuprimirClick = false; }, 380);
-      S.openZarp = null;
-      go('zarpazo');
-    }
-  }, { passive: true });
-  window.addEventListener('pointercancel', e => {
-    if (zarpInicioToque && e.pointerId === zarpInicioToque.id) zarpInicioToque = null;
-  }, { passive: true });
+  zarpBookEl.addEventListener('pointerdown', zarpIniciarArrastre);
+  window.addEventListener('pointermove', e => {
+    if (zarpArrastre && e.pointerId === zarpArrastre.id) zarpMoverArrastre(e);
+  }, { passive: false });
+  window.addEventListener('pointerup', e => zarpSoltarArrastre(e, false));
+  window.addEventListener('pointercancel', e => zarpSoltarArrastre(e, true));
 
   // Al cambiar el tamaño de la ventana se vuelve a dibujar la hoja a la
   // resolución del nuevo ancho para que el texto siga nítido.
@@ -1057,9 +1169,10 @@ if (zarpStage && zarpBook) {
       const modal = $('#zarpModal');
       if (!modal || modal.hidden) return;
       const z = ZARPAZO.find(x => x.id === S.openZarp);
-      if (!z || !zarpTotal || zarpGirando) return;
+      if (!z || !zarpTotal) return;
+      if (zarpAnimando || zarpArrastre) zarpAsentar();
       const token = ++zarpToken;
-      zarpPintarReposo(z, zarpPagina, token).catch(e => { if (token === zarpToken) zarpFallo(e); });
+      zarpPintarCaras(z, token).catch(e => { if (token === zarpToken) zarpFallo(e); });
     }, 180);
   });
 }

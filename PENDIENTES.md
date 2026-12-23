@@ -67,11 +67,13 @@ Dominio final: `porlaanarquia.antarquia.cl`
 - [x] Colección `datos/zarpazo.json` y sección **Zarpazo** (`/zarpazo`) con
       la lista de números (`Zarpazo · N°0 · AGUA`), portada, Leer y Abrir PDF.
 - [x] Lector en modal (`/zarpazo-leer`) que contiene solo la hoja, sin
-      cabecera, botones ni contador: panfleto de dos caras (anverso y reverso)
-      que gira sobre su centro, con flexión en seis franjas y sombra de papel;
-      navegación por mitades de la hoja, deslizamiento, teclado y cierre
-      tocando fuera, deslizando hacia abajo, con `Esc` o Atrás; sin enlaces a
-      imágenes y con el PDF como única copia desde la lista.
+      cabecera, botones ni contador: panfleto de una hoja con dos caras
+      (anverso y reverso) que gira sobre su centro con un resorte amortiguado,
+      flexión en seis franjas, luz y sombra dinámicas; un clic o toque en
+      cualquier parte de la hoja alterna anverso y reverso, además de arrastrar,
+      deslizar, teclado y cierre tocando fuera, deslizando hacia abajo, con
+      `Esc` o Atrás; sin enlaces a imágenes y con el PDF como única copia desde
+      la lista.
 - [x] Zarpazo N°0 «Agua» (diciembre 2026, Puente Alto) con su PDF en
       `assets/zarpazo/`.
 - [x] Lector con pdf.js 3.11.174 autoalojado en `assets/pdf/` (licencia Apache

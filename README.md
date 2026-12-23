@@ -158,12 +158,14 @@ La lista muestra `Zarpazo · N°0 · AGUA`, la portada dibujada desde la primera
 página del PDF, el lugar, el mes y la cantidad de caras, con **Leer** y
 **Abrir PDF**. **Leer** abre un modal (`/zarpazo-leer`) que contiene **solo la
 hoja**: sin cabecera, título, botones, flechas, puntos ni contador visibles. La
-hoja es un panfleto de dos caras que gira sobre su centro: al avanzar se ve el
-anverso actual y luego su reverso, sin bisagra de cuadernillo; se flexiona en
-seis franjas y proyecta sombra como papel. Se pasa de cara tocando la mitad
-derecha o izquierda, deslizando el dedo o con las flechas `←` `→`; se cierra
-tocando fuera, deslizando hacia abajo, con `Esc` o con el botón Atrás del
-navegador. Las caras se dibujan directamente desde el PDF con pdf.js
+hoja es un panfleto de una sola hoja con dos caras que gira sobre su centro
+con un resorte amortiguado: al dar la vuelta se ve el anverso actual y luego su
+reverso, sin bisagra de cuadernillo; se flexiona en seis franjas, y la luz y
+la sombra acompañan el movimiento como papel. Un clic o toque en cualquier
+parte de la hoja alterna anverso y reverso; también se puede arrastrar con el
+ratón o el dedo para acompañar el giro, deslizar o usar las flechas `←` `→`.
+Se cierra tocando fuera, deslizando hacia abajo, con `Esc` o con el botón
+Atrás del navegador. Las caras se dibujan directamente desde el PDF con pdf.js
 (autoalojado, sin CDNs) a la resolución de la pantalla, en un canvas interno
 que no se enlaza ni se ofrece como imagen descargable. El PDF es la única copia
 portable y se abre o descarga desde la tarjeta de la lista (**Abrir PDF**); no
