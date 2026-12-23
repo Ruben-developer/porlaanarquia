@@ -6,6 +6,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const MES3 = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const DIAS3 = ['DOM','LUN','MAR','MIE','JUE','VIE','SAB'];
 const fmt = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} de ${MES[m - 1]} de ${y}`; };
 const fmtMes = iso => { const [y, m] = String(iso || '').split('-').map(Number); return MES[m - 1] ? `${MES[m - 1]} de ${y}` : String(iso || ''); };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -237,8 +238,11 @@ const S = {
     return out;
   };
   const year = n.getFullYear();
-  $('#year').textContent = `Año ${roman(Math.max(1, year - 2025))} - Región chilena, Santiago`;
+  const anio = roman(Math.max(1, year - 2025));
+  $('#year').textContent = `Año ${anio} - Región chilena, Santiago`;
   $('#dateline').textContent = `${DIAS[n.getDay()]} ${n.getDate()} de ${MES[n.getMonth()]} de ${year}`;
+  $('#yearMovil').textContent = `Año ${anio} - Stgo`;
+  $('#datelineMovil').textContent = `${DIAS3[n.getDay()]} ${n.getDate()} ${MES3[n.getMonth()].toUpperCase()} ${year}`;
 })();
 
 /* Render: portada */
@@ -544,9 +548,10 @@ function zarpCargarDoc(url) {
 
 function zarpAnchoRender() {
   const css = zarpBookEl ? zarpBookEl.getBoundingClientRect().width : 0;
-  // Se dibuja a la resolución física real de la pantalla (hasta 4x) para que
-  // el texto del PDF no se vea suavizado en pantallas de alta densidad.
-  const dpr = Math.min(window.devicePixelRatio || 1, 4);
+  // Se dibuja a la resolución física real de la pantalla (hasta 4x) y, en
+  // pantallas de 1x, se sobrerrenderiza a 2x para que el texto del PDF quede
+  // igual de nítido en escritorio que en un móvil de alta densidad.
+  const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 4);
   return Math.max(1, Math.min(2400, Math.round((css || 560) * dpr)));
 }
 

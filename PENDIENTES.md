@@ -10,6 +10,7 @@ Dominio final: `porlaanarquia.antarquia.cl`
 - [x] Secciones navegables: Portada, Noticias, Recortes, Agenda, Efemérides, Comunicados, Contacto.
 - [x] Modo diurno / nocturno, buscador y filtros, agenda guardada en `localStorage`.
 - [x] Portada ajustada: nuevo lema, «Año I» dinámico, fecha a la derecha, imagen de *La Protesta* y título sin línea.
+- [x] Cabecera móvil en una sola línea: «Año I - Stgo» a la izquierda y fecha corta (`MIE 23 DIC 2026`) a la derecha; en escritorio se mantiene la fecha completa.
 - [x] Eliminado el aviso «Maqueta de rediseño» de la barra superior.
 - [x] Portada a dos columnas (bienvenida 2/3, últimos comunicados 1/3) y textos de bienvenida nuevos.
 - [x] Correo de contacto real: `contacto-porlaanarquia@riseup.net`.
@@ -78,7 +79,9 @@ Dominio final: `porlaanarquia.antarquia.cl`
       `assets/zarpazo/`.
 - [x] Lector con pdf.js 3.11.174 autoalojado en `assets/pdf/` (licencia Apache
       2.0): las caras y la portada se dibujan directamente desde el PDF a la
-      resolución de la pantalla, sin WebP por página ni script de conversión.
+      resolución física de la pantalla, con sobrerrender de 2× en pantallas de
+      1× para que el texto también se vea nítido en escritorio, sin WebP por
+      página ni script de conversión.
 - [x] Nombre visible **Zarpazo** con el descriptor «Suplemento de Por la
       Anarquía · pasquín de crítica anárquica»; lector PDF como experiencia
       principal y PDF como copia portable/imprimible.

@@ -48,6 +48,9 @@ tocar código. Solo hay que guardar la nota; Workers reconstruye el sitio.
 
 La portada se arma sola con los datos, sin tocar HTML:
 
+- **Cabecera**: año romano y fecha completa en escritorio; en móvil (hasta
+  520 px) ambos van en una sola línea con «Año I - Stgo» a la izquierda y la
+  fecha corta (`MIE 23 DIC 2026`) a la derecha.
 - **Últimas noticias**: las 3 más recientes, justo bajo el grabado.
 - **Del archivo**: el título de una lectura, rotando uno por día.
 - **Bienvenida** (2/3) y **Últimos comunicados** (1/3, máximo 3).
@@ -166,7 +169,8 @@ parte de la hoja alterna anverso y reverso; también se puede arrastrar con el
 ratón o el dedo para acompañar el giro, deslizar o usar las flechas `←` `→`.
 Se cierra tocando fuera, deslizando hacia abajo, con `Esc` o con el botón
 Atrás del navegador. Las caras se dibujan directamente desde el PDF con pdf.js
-(autoalojado, sin CDNs) a la resolución de la pantalla, en un canvas interno
+(autoalojado, sin CDNs) a la resolución física de la pantalla y con
+sobrerrender de 2× en pantallas de 1×, en un canvas interno
 que no se enlaza ni se ofrece como imagen descargable. El PDF es la única copia
 portable y se abre o descarga desde la tarjeta de la lista (**Abrir PDF**); no
 se incrusta en un `iframe` (el CSP del sitio bloquea `object`).

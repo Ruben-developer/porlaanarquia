@@ -59,6 +59,7 @@ h1, h2, h3, h4 { text-wrap: balance; }
   margin-top: 12px; font-size: 14px; line-height: 1.35; text-transform: uppercase; letter-spacing: .04em; }
 .dateline .year { text-transform: none; font-family: var(--f-head); font-weight: 700; letter-spacing: .12em; }
 .dateline b { color: var(--accent); font-weight: 700; text-align: right; margin-left: auto; }
+.dateline .movil { display: none; }
 
 .nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 26px; padding: 9px 0;
   border-top: 3px double var(--ink); border-bottom: 3px double var(--ink); }
@@ -374,7 +375,7 @@ textarea.field { min-height: 120px; resize: vertical; }
   .zarp-info h3 { font-size: 23px; }
   .zarp-actions .btn { padding: 6px 10px; }
   .nav { gap: 2px 16px; }
-  .dateline { display: block; text-align: left; }
-  .dateline .year { display: block; text-align: left; }
-  .dateline b { display: block; margin-left: 0; text-align: right; }
+  .dateline { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 8px; }
+  .dateline .largo { display: none; }
+  .dateline .movil { display: inline; }
 }
