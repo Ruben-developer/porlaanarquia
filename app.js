@@ -544,8 +544,10 @@ function zarpCargarDoc(url) {
 
 function zarpAnchoRender() {
   const css = zarpBookEl ? zarpBookEl.getBoundingClientRect().width : 0;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-  return Math.max(540, Math.min(1800, Math.round((css || 540) * dpr)));
+  // Se dibuja a la resolución física real de la pantalla (hasta 4x) para que
+  // el texto del PDF no se vea suavizado en pantallas de alta densidad.
+  const dpr = Math.min(window.devicePixelRatio || 1, 4);
+  return Math.max(1, Math.min(2400, Math.round((css || 560) * dpr)));
 }
 
 function zarpAsegurarAncho(ancho) {
@@ -686,7 +688,10 @@ function zarpFallo(e) {
   console.warn('No se pudo mostrar Zarpazo:', e);
   zarpCancelarAnimacion();
   zarpTotal = 0;
-  if (zarpBookEl) zarpBookEl.hidden = true;
+  if (zarpBookEl) {
+    zarpBookEl.hidden = true;
+    zarpBookEl.style.visibility = '';
+  }
   const err = $('#zarpError');
   if (err) err.hidden = false;
   const estado = $('#zarpEstado');
@@ -709,7 +714,10 @@ async function zarpPintarCaras(z, token) {
   zarpPintarCara(zarpReversoEl, reverso);
   zarpPlieguesFrente = zarpFrenteEl ? [...zarpFrenteEl.querySelectorAll('.zarp-fold')] : [];
   zarpPlieguesReverso = zarpReversoEl ? [...zarpReversoEl.querySelectorAll('.zarp-fold')] : [];
-  if (zarpBookEl) zarpBookEl.hidden = false;
+  if (zarpBookEl) {
+    zarpBookEl.hidden = false;
+    zarpBookEl.style.visibility = '';
+  }
   const err = $('#zarpError');
   if (err) err.hidden = true;
   zarpDibujarCara();
@@ -719,7 +727,10 @@ async function zarpPintarCaras(z, token) {
 async function zarpPrepararLector(z) {
   const token = ++zarpToken;
   zarpCancelarAnimacion();
-  if (zarpBookEl) zarpBookEl.hidden = true;
+  if (zarpBookEl) {
+    zarpBookEl.hidden = true;
+    zarpBookEl.style.visibility = '';
+  }
   const err = $('#zarpError');
   if (err) err.hidden = true;
   try {
@@ -731,7 +742,13 @@ async function zarpPrepararLector(z) {
     const page = await doc.getPage(1);
     if (token !== zarpToken) return;
     const base = page.getViewport({ scale: 1 });
-    if (zarpBookEl) zarpBookEl.style.setProperty('--zarp-ratio', String(base.width / base.height));
+    if (zarpBookEl) {
+      zarpBookEl.style.setProperty('--zarp-ratio', String(base.width / base.height));
+      // Se hace medible la hoja (invisible) para dibujar exactamente al ancho
+      // que tendrá en pantalla, sin depender de un ancho de reserva.
+      zarpBookEl.hidden = false;
+      zarpBookEl.style.visibility = 'hidden';
+    }
     await zarpPintarCaras(z, token);
   } catch (e) {
     if (token !== zarpToken) return;
@@ -757,7 +774,10 @@ function renderZarpazoLeer() {
 
   const modal = $('#zarpModal');
   if (modal) modal.setAttribute('aria-label', zarpTitulo(z));
-  if (zarpBookEl) zarpBookEl.hidden = true;
+  if (zarpBookEl) {
+    zarpBookEl.hidden = true;
+    zarpBookEl.style.visibility = '';
+  }
   zarpPintarCara(zarpFrenteEl, '');
   zarpPintarCara(zarpReversoEl, '');
   const err = $('#zarpError');
