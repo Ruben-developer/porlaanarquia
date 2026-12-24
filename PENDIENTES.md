@@ -67,7 +67,8 @@ Dominio final: `porlaanarquia.antarquia.cl`
 
 - [x] Colección `datos/zarpazo.json` y sección **Zarpazo** (`/zarpazo`) con
       la lista de números (`Zarpazo · N°0 · AGUA`), portada, descriptor
-      **PASQUÍN**, **Leer N°0** (`/zarpazo/0`) y **Descargar PDF** directo;
+      **PASQUÍN**, lectura al hacer clic en la portada o el título
+      (`/zarpazo/0`) y **Descargar PDF** directo; sin botón «Leer» redundante,
       sin cantidad de caras ni textos de «suplemento».
 - [x] Lector en modal (`/zarpazo/<numero>`, por ejemplo `/zarpazo/0`) que
       contiene solo la hoja, sin cabecera, botones ni contador: panfleto de una

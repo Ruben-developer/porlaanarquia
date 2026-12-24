@@ -158,9 +158,10 @@ La pestaña **Zarpazo** reúne los números del pasquín. Cada entrada de
 - `id` — identificador único opcional; se genera solo con el número y el tema.
 
 La lista muestra el descriptor **PASQUÍN**, `Zarpazo · N°0 · AGUA`, la portada
-dibujada desde la primera página del PDF, el lugar y el mes, con **Leer N°0**
-(enlace a `/zarpazo/0`) y **Descargar PDF** (descarga directa). La ruta
-`/zarpazo/<numero>` abre el lector en un modal que contiene **solo la hoja**:
+dibujada desde la primera página del PDF, el lugar y el mes. La portada y el
+título enlazan al lector (`/zarpazo/0`) y **Descargar PDF** ofrece la descarga
+directa. La ruta `/zarpazo/<numero>` abre el lector en un modal que contiene
+**solo la hoja**:
 sin cabecera, título, botones, flechas, puntos ni contador visibles. La
 hoja es un panfleto de una sola hoja con dos caras que gira sobre su centro
 con un resorte amortiguado: al dar la vuelta se ve el anverso actual y luego su

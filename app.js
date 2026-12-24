@@ -643,7 +643,6 @@ function renderZarpazo() {
         <p class="meta">${zarpMeta(z)}</p>
         ${z.desc ? `<div class="zarp-desc body">${z.desc}</div>` : ''}
         <div class="zarp-actions">
-          ${z.pdf ? `<a class="btn" href="${esc(enlace)}" data-zarp-open>Leer N°${esc(z.numero)}</a>` : ''}
           ${z.pdf ? `<a class="btn alt" href="${esc(z.pdf)}" download>Descargar PDF</a>` : ''}
         </div>
       </div>
