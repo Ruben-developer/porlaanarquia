@@ -165,7 +165,10 @@ sin cabecera, título, botones, flechas, puntos ni contador visibles. La
 hoja es un panfleto de una sola hoja con dos caras que gira sobre su centro
 con un resorte amortiguado: al dar la vuelta se ve el anverso actual y luego su
 reverso, sin bisagra de cuadernillo; se flexiona en seis franjas, y la luz y
-la sombra acompañan el movimiento como papel. Un clic o toque en cualquier
+la sombra acompañan el movimiento como papel. En reposo la hoja queda plana,
+sin perspectiva ni transformaciones 3D, para que el texto no se ablande en
+pantallas de escritorio; el contexto 3D y la flexión se activan solo mientras
+la hoja gira. Un clic o toque en cualquier
 parte de la hoja alterna anverso y reverso; también se puede arrastrar con el
 ratón o el dedo para acompañar el giro, deslizar o usar las flechas `←` `→`.
 Se cierra tocando fuera, deslizando hacia abajo, con `Esc` o con el botón

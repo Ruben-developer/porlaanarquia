@@ -792,15 +792,25 @@ function renderZarpazoLeer() {
    cruzar el canto para que nunca se apilen ni se vea el reverso espejado. */
 function zarpDibujarCara() {
   if (!zarpBookEl || !zarpLeafEl) return;
+  const mostrarReverso = zarpAngulo <= -90;
+  if (zarpFrenteEl) zarpFrenteEl.style.visibility = mostrarReverso ? 'hidden' : 'visible';
+  if (zarpReversoEl) zarpReversoEl.style.visibility = mostrarReverso ? 'visible' : 'hidden';
+  // En reposo la hoja queda plana, como una imagen normal: así el navegador
+  // no la rasteriza dentro de un plano 3D ni la ablanda en escritorio.
+  if (!zarpStageEl || !zarpStageEl.classList.contains('is-girando')) {
+    zarpLeafEl.style.removeProperty('transform');
+    zarpLeafEl.style.removeProperty('--zarp-sombra');
+    for (const pl of zarpPlieguesFrente) pl.style.removeProperty('transform');
+    for (const pl of zarpPlieguesReverso) pl.style.removeProperty('transform');
+    zarpBookEl.style.setProperty('--zarp-luz', '0');
+    return;
+  }
   const rad = zarpAngulo * Math.PI / 180;
   const absSen = Math.abs(Math.sin(rad));
   const lift = absSen * 46;
   const tiltZ = Math.max(-1.5, Math.min(1.5, -zarpVel * 0.0024)) * absSen;
   const tiltX = absSen * 0.7;
   zarpLeafEl.style.transform = `translateZ(${lift.toFixed(2)}px) rotateY(${zarpAngulo.toFixed(3)}deg) rotateZ(${tiltZ.toFixed(3)}deg) rotateX(${tiltX.toFixed(3)}deg)`;
-  const mostrarReverso = zarpAngulo <= -90;
-  if (zarpFrenteEl) zarpFrenteEl.style.visibility = mostrarReverso ? 'hidden' : 'visible';
-  if (zarpReversoEl) zarpReversoEl.style.visibility = mostrarReverso ? 'visible' : 'hidden';
   const flexFrente = `rotateY(${zarpFlexion.toFixed(3)}deg)`;
   for (const pl of zarpPlieguesFrente) pl.style.transform = flexFrente;
   const flexReverso = `rotateY(${(-zarpFlexion).toFixed(3)}deg)`;
@@ -854,6 +864,7 @@ function zarpCuadro(t) {
   if (asentado && Math.abs(zarpFlexion) < 0.12 && Math.abs(zarpFlexionVel) < 8) {
     zarpFlexion = 0;
     zarpFlexionVel = 0;
+    if (zarpStageEl) zarpStageEl.classList.remove('is-girando');
     zarpDibujarCara();
     zarpAnimando = false;
     zarpUltimoCuadro = 0;
@@ -868,6 +879,7 @@ function zarpAsentar() {
   if (zarpRAF) { cancelAnimationFrame(zarpRAF); zarpRAF = 0; }
   zarpArrastre = null;
   if (zarpBookEl) zarpBookEl.classList.remove('is-arrastrando');
+  if (zarpStageEl) zarpStageEl.classList.remove('is-girando');
   zarpAngulo = zarpObjetivo;
   zarpVel = 0;
   zarpFlexion = 0;
@@ -884,11 +896,14 @@ function zarpCancelarAnimacion() {
   zarpUltimoCuadro = 0;
   zarpArrastre = null;
   if (zarpBookEl) zarpBookEl.classList.remove('is-arrastrando');
+  if (zarpStageEl) zarpStageEl.classList.remove('is-girando');
+  if (zarpLeafEl) zarpLeafEl.style.removeProperty('transform');
 }
 
 function zarpIniciarResorte() {
   if (!zarpTotal) return;
   if (zarpSinMovimiento()) { zarpAsentar(); return; }
+  if (zarpStageEl) zarpStageEl.classList.add('is-girando');
   zarpAnimando = true;
   if (!zarpRAF) {
     zarpUltimoCuadro = 0;
@@ -937,6 +952,7 @@ function zarpMoverArrastre(e) {
     if (a.tipo !== 'mouse' && Math.abs(dy) > Math.abs(dx)) return;
     if (zarpSinMovimiento()) return;
     a.movido = true;
+    if (zarpStageEl) zarpStageEl.classList.add('is-girando');
     if (zarpRAF) { cancelAnimationFrame(zarpRAF); zarpRAF = 0; }
     zarpAnimando = false;
     zarpUltimoCuadro = 0;

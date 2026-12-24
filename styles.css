@@ -306,26 +306,37 @@ body.zarp-modal-open { overflow: hidden; }
   background: radial-gradient(circle at 50% 47%, rgba(43, 37, 30, .96) 0%, rgba(20, 17, 13, .985) 62%, rgba(10, 8, 6, .995) 100%); }
 .zarp-error { position: relative; z-index: 1; grid-area: 1 / 1; max-width: 32ch; margin: 0; color: #f3ead8; font-size: 15px; line-height: 1.5; text-align: center; }
 .zarp-error[hidden] { display: none; }
-.zarp-stage { position: relative; z-index: 1; grid-area: 1 / 1; perspective: 2200px; perspective-origin: 50% 46%; touch-action: none; }
-.zarp-flipbook { position: relative; width: min(calc(100vw - 28px), 560px, calc(88vh * var(--zarp-ratio, .647))); width: min(calc(100vw - 28px), 560px, calc(88dvh * var(--zarp-ratio, .647))); aspect-ratio: var(--zarp-ratio, .647); transform-style: preserve-3d; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
+.zarp-stage { position: relative; z-index: 1; grid-area: 1 / 1; touch-action: none; }
+.zarp-flipbook { position: relative; width: min(calc(100vw - 28px), 560px, calc(88vh * var(--zarp-ratio, .647))); width: min(calc(100vw - 28px), 560px, calc(88dvh * var(--zarp-ratio, .647))); aspect-ratio: var(--zarp-ratio, .647); cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
 .zarp-flipbook.is-arrastrando { cursor: grabbing; }
 .zarp-flipbook[hidden] { display: none; }
 
 /* Panfleto: una sola hoja con dos caras (anverso y reverso) que gira sobre su
    centro. El ángulo, la flexión de las seis franjas y la sombra los mueve el
    resorte de app.js (requestAnimationFrame) para que el papel acompañe el
-   gesto y no se sienta como una tabla. */
-.zarp-leaf { position: absolute; inset: 0; transform-origin: 50% 50%; transform-style: preserve-3d; pointer-events: none; will-change: transform; }
-.zarp-cara { position: absolute; inset: 0; background: transparent; transform-style: preserve-3d; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: var(--zarp-sombra, 0 18px 42px rgba(0, 0, 0, .38)); }
+   gesto y no se sienta como una tabla.
+   En reposo todo queda plano (sin perspectiva, preserve-3d, transforms ni
+   will-change): el navegador compone la hoja como una imagen normal y no la
+   ablanda al rasterizarla como textura 3D. El contexto 3D solo se activa con
+   .is-girando mientras la hoja se mueve. */
+.zarp-leaf { position: absolute; inset: 0; transform-origin: 50% 50%; pointer-events: none; }
+.zarp-cara { position: absolute; inset: 0; background: transparent; box-shadow: var(--zarp-sombra, 0 18px 42px rgba(0, 0, 0, .38)); }
 .zarp-frente { visibility: visible; }
-.zarp-reverso { transform: rotateY(180deg); visibility: hidden; }
+.zarp-reverso { visibility: hidden; }
 .zarp-cara::after { content: ""; position: absolute; inset: 0; opacity: var(--zarp-luz, 0); pointer-events: none;
   background: linear-gradient(90deg, rgba(255, 248, 222, .05) 0%, rgba(0, 0, 0, .08) 32%, rgba(0, 0, 0, .3) 78%, rgba(0, 0, 0, .16) 100%); }
 .zarp-cara > .zarp-fold { width: calc(100% / 6); }
-.zarp-fold { position: absolute; top: 0; left: 0; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; }
+.zarp-fold { position: absolute; top: 0; left: 0; height: 100%; transform-origin: 0 50%; }
 .zarp-fold .zarp-fold { left: 100%; width: 100%; }
-.zarp-slice { position: absolute; inset: 0 -1px 0 0; overflow: hidden; background: #fff; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.zarp-slice { position: absolute; inset: 0 -1px 0 0; overflow: hidden; background: #fff; }
 .zarp-slice img { position: absolute; top: 0; height: 100%; max-width: none; display: block; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
+.zarp-stage.is-girando { perspective: 2200px; perspective-origin: 50% 46%; }
+.zarp-stage.is-girando .zarp-flipbook,
+.zarp-stage.is-girando .zarp-leaf,
+.zarp-stage.is-girando .zarp-cara,
+.zarp-stage.is-girando .zarp-fold { transform-style: preserve-3d; }
+.zarp-stage.is-girando .zarp-leaf { will-change: transform; }
+.zarp-stage.is-girando .zarp-reverso { transform: rotateY(180deg); }
 @media (max-width: 640px) {
   .zarp-modal { padding: 10px; }
   .zarp-flipbook { width: min(calc(100vw - 20px), 560px, calc(88vh * var(--zarp-ratio, .647))); width: min(calc(100vw - 20px), 560px, calc(88dvh * var(--zarp-ratio, .647))); }

@@ -85,6 +85,10 @@ Dominio final: `porlaanarquia.antarquia.cl`
       resolución física de la pantalla, con sobrerrender de 2× en pantallas de
       1× para que el texto también se vea nítido en escritorio, sin WebP por
       página ni script de conversión.
+- [x] Nitidez en escritorio: la hoja queda plana en reposo (sin perspectiva,
+      `preserve-3d`, transforms ni `will-change`) y el contexto 3D con la
+      flexión se activa solo durante el giro; así el texto en reposo se ve
+      igual de nítido que una imagen fija.
 - [x] Nombre visible **Zarpazo** con el descriptor **PASQUÍN**; lector PDF
       como experiencia principal y PDF como copia portable/imprimible.
 - [ ] Revisar Zarpazo en beta y dar el visto bueno para publicarlo en producción
