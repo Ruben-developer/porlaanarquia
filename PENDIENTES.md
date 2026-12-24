@@ -66,8 +66,9 @@ Dominio final: `porlaanarquia.antarquia.cl`
 ## Zarpazo (pasquín)
 
 - [x] Colección `datos/zarpazo.json` y sección **Zarpazo** (`/zarpazo`) con
-      la lista de números (`Zarpazo · N°0 · AGUA`), portada, descriptor
-      **PASQUÍN**, lectura al hacer clic en la portada o el título
+      encabezado **Zarpazo** y subtítulo **PASQUÍN**; cada número muestra
+      solo `N°0 · AGUA` en tipografía más pequeña, sin repetir «Zarpazo» ni
+      «PASQUÍN», con portada, lectura al hacer clic en la portada o el número
       (`/zarpazo/0`) y **Descargar PDF** directo; sin botón «Leer» redundante,
       sin cantidad de caras ni textos de «suplemento».
 - [x] Lector en modal (`/zarpazo/<numero>`, por ejemplo `/zarpazo/0`) que

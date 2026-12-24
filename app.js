@@ -483,7 +483,8 @@ function renderRecorte() {
    muestra la hoja. Las caras se dibujan directo desde el PDF con pdf.js
    (alojado en assets/pdf/), sin páginas WebP intermedias: el PDF es la única
    copia portable y se descarga desde la tarjeta de la lista. */
-const zarpTitulo = z => `Zarpazo · N°${z.numero} · ${String(z.tema || '').toUpperCase()}`;
+const zarpEtiqueta = z => `N°${z.numero} · ${String(z.tema || '').toUpperCase()}`;
+const zarpTitulo = z => `Zarpazo · ${zarpEtiqueta(z)}`;
 const zarpMeta = z => [z.lugar, fmtMes(z.iso)].filter(Boolean).map(esc).join(' · ');
 
 const ZARP_PLIEGUES = 6;
@@ -638,8 +639,7 @@ function renderZarpazo() {
         <canvas class="zarp-cover-canvas" data-portada="${esc(z.id)}" width="660" height="1020" role="img" aria-label="Portada de ${esc(titulo)}"></canvas>
       </a>` : ''}
       <div class="zarp-info">
-        <span class="kick">PASQUÍN</span>
-        <h3><a href="${esc(enlace)}" data-zarp-open>${esc(titulo)}</a></h3>
+        <h3><a href="${esc(enlace)}" data-zarp-open aria-label="Leer ${esc(titulo)}">${esc(zarpEtiqueta(z))}</a></h3>
         <p class="meta">${zarpMeta(z)}</p>
         ${z.desc ? `<div class="zarp-desc body">${z.desc}</div>` : ''}
         <div class="zarp-actions">

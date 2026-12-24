@@ -289,7 +289,7 @@ h1, h2, h3, h4 { text-wrap: balance; }
 .zarp-cover canvas { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; transition: transform .25s ease; background: #fff; }
 .zarp-cover:hover canvas { transform: scale(1.012); }
 .zarp-info { min-width: 0; }
-.zarp-info h3 { font-family: var(--f-head); font-weight: 900; font-size: clamp(26px, 4vw, 36px); line-height: 1.14; margin-bottom: 8px; }
+.zarp-info h3 { font-family: var(--f-head); font-weight: 900; font-size: clamp(19px, 2.4vw, 24px); line-height: 1.2; margin-bottom: 8px; }
 .zarp-info h3 a { color: inherit; text-decoration: none; }
 .zarp-info h3 a:hover { color: var(--accent); }
 .zarp-info .meta { font-size: 13.5px; margin-bottom: 16px; }
@@ -383,7 +383,7 @@ textarea.field { min-height: 120px; resize: vertical; }
   .ag .btn { grid-column: 2; justify-self: start; }
   .coms summary { flex-direction: column; gap: 2px; }
   .zarp-card { grid-template-columns: 112px minmax(0, 1fr); gap: 16px; }
-  .zarp-info h3 { font-size: 23px; }
+  .zarp-info h3 { font-size: 18px; }
   .zarp-actions .btn { padding: 6px 10px; }
   .nav { gap: 2px 16px; }
   .dateline { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 8px; }
