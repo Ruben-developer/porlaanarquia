@@ -93,8 +93,8 @@ Dominio final: `porlaanarquia.antarquia.cl`
       igual de nítido que una imagen fija.
 - [x] Nombre visible **Zarpazo** con el descriptor **PASQUÍN**; lector PDF
       como experiencia principal y PDF como copia portable/imprimible.
-- [ ] Revisar Zarpazo en beta y dar el visto bueno para publicarlo en producción
-      (junto con los próximos números y el cambio de nombre).
+- [x] Zarpazo revisado en beta y publicado en producción el 2026-12-29
+      (lector PDF, tarjeta simplificada y cambio de nombre).
 
 ## Publicado en Cloudflare Workers
 

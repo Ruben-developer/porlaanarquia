@@ -464,5 +464,4 @@ Luego abrir `http://localhost:8001`.
 
 El contenido vive en `datos/*.json` y se edita con Pages CMS. El archivo del
 WordPress antiguo (2016–2019) quedó migrado, la sección **Zarpazo** (pasquín)
-está en beta a la espera del visto bueno y el correo de contacto ya es el
-definitivo.
+ya está publicada en producción y el correo de contacto es el definitivo.
