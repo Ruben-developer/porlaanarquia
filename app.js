@@ -6,12 +6,14 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const MES3 = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const DIAS3 = ['DOM','LUN','MAR','MIE','JUE','VIE','SAB'];
 const fmt = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} de ${MES[m - 1]} de ${y}`; };
+const fmtMes = iso => { const [y, m] = String(iso || '').split('-').map(Number); return MES[m - 1] ? `${MES[m - 1]} de ${y}` : String(iso || ''); };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MAIL = 'contacto-porlaanarquia@riseup.net';
 
 /* Los datos se llenan desde los JSON */
-let ARTS = [], AGENDA = [], EFEM = [], COMS = [], RECORTES = [];
+let ARTS = [], AGENDA = [], EFEM = [], COMS = [], RECORTES = [], ZARPAZO = [];
 let CATS = ['Todas'], CITIES = ['Todas'], REC_TIPOS = ['Todos'];
 
 const parrafos = s => String(s || '').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
@@ -133,12 +135,13 @@ async function getJSON(url) {
 }
 
 async function cargarDatos() {
-  const [noticias, agenda, efem, coms, recortes, portada] = await Promise.all([
+  const [noticias, agenda, efem, coms, recortes, zarpazo, portada] = await Promise.all([
     getJSON('datos/noticias.json'),
     getJSON('datos/agenda.json'),
     getJSON('datos/efemerides.json'),
     getJSON('datos/comunicados.json'),
     getJSON('datos/recortes.json'),
+    getJSON('datos/zarpazo.json'),
     getJSON('datos/portada.json').catch(() => null)
   ]);
 
@@ -198,6 +201,13 @@ async function cargarDatos() {
   COMS = coms.map(c => ({ id: idDe(c, 'fecha', 'titulo'), iso: c.fecha, t: c.titulo, x: c.texto, imgs: imgsDe(c, 'imagen') }))
     .sort((a, b) => b.iso.localeCompare(a.iso));
 
+  // Suplementos (Zarpazo): cada número lleva su PDF; el lector lo dibuja directo.
+  ZARPAZO = zarpazo.map(z => ({
+    id: z.id || `zarpazo-${String(z.numero).padStart(2, '0')}-${slug(z.tema)}`,
+    numero: z.numero, tema: z.tema, iso: z.fecha, lugar: z.lugar || '',
+    pdf: rutaImg(z.pdf), desc: mdBlocks(z.descripcion || '')
+  })).sort((a, b) => (b.numero - a.numero) || String(b.iso).localeCompare(String(a.iso)));
+
   // Imagen de portada: si el JSON falla o viene vacío, queda la del HTML.
   const banner = $('.banner img');
   if (banner && portada && portada.imagen) {
@@ -212,7 +222,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 const S = {
-  cat: 'Todas', q: '', open: null, openRec: null, city: 'Todas', rec: 'Todos',
+  cat: 'Todas', q: '', open: null, openRec: null, openZarp: null, city: 'Todas', rec: 'Todos',
   year: 'Todos', month: 0,
   saved: new Set(store.get('pla-saved', []))
 };
@@ -228,8 +238,11 @@ const S = {
     return out;
   };
   const year = n.getFullYear();
-  $('#year').textContent = `Año ${roman(Math.max(1, year - 2025))} - Región chilena, Santiago`;
+  const anio = roman(Math.max(1, year - 2025));
+  $('#year').textContent = `Año ${anio} - Región chilena, Santiago`;
   $('#dateline').textContent = `${DIAS[n.getDay()]} ${n.getDate()} de ${MES[n.getMonth()]} de ${year}`;
+  $('#yearMovil').textContent = `Año ${anio} - Stgo`;
+  $('#datelineMovil').textContent = `${DIAS3[n.getDay()]} ${n.getDate()} ${MES3[n.getMonth()].toUpperCase()} ${year}`;
 })();
 
 /* Render: portada */
@@ -466,6 +479,568 @@ function renderRecorte() {
     ${r.src ? `<p class="rec-src">${esc(r.src)}</p>` : ''}`;
 }
 
+/* Render: Zarpazo (pasquín). La lista abre el lector en un modal que solo
+   muestra la hoja. Las caras se dibujan directo desde el PDF con pdf.js
+   (alojado en assets/pdf/), sin páginas WebP intermedias: el PDF es la única
+   copia portable y se descarga desde la tarjeta de la lista. */
+const zarpEtiqueta = z => `N°${z.numero} · ${String(z.tema || '').toUpperCase()}`;
+const zarpTitulo = z => `Zarpazo · ${zarpEtiqueta(z)}`;
+const zarpMeta = z => [z.lugar, fmtMes(z.iso)].filter(Boolean).map(esc).join(' · ');
+
+const ZARP_PLIEGUES = 6;
+const ZARP_ANG_REVERSO = -180;
+/* Resorte del giro y resorte de la flexión del papel (grados y grados/s). */
+const ZARP_RESORTE_K = 55;
+const ZARP_RESORTE_C = 13;
+const ZARP_FLEX_K = 120;
+const ZARP_FLEX_C = 12;
+const zarpSinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const zarpStageEl = $('#zarpStage');
+const zarpBookEl = $('#zarpFlipbook');
+const zarpLeafEl = $('#zarpLeaf');
+const zarpFrenteEl = $('#zarpFrente');
+const zarpReversoEl = $('#zarpReverso');
+
+let zarpActualId = null, zarpCara = 0, zarpObjetivo = 0, zarpAngulo = 0, zarpVel = 0;
+let zarpFlexion = 0, zarpFlexionVel = 0, zarpDireccion = 1;
+let zarpAnimando = false, zarpRAF = 0, zarpUltimoCuadro = 0;
+let zarpArrastre = null, zarpFoco = null;
+let zarpToken = 0, zarpAnchoCache = 0, zarpPortadasToken = 0, zarpResizeTimer = null;
+let zarpPdfLib = null, zarpTotal = 0;
+let zarpPlieguesFrente = [], zarpPlieguesReverso = [];
+const zarpRenderCache = new Map();
+const zarpDocs = new Map();
+
+/* pdf.js se carga solo cuando hace falta, desde assets/pdf/ (sin CDNs). */
+function cargarPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (!zarpPdfLib) {
+    zarpPdfLib = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'assets/pdf/pdf.min.js';
+      s.async = true;
+      s.onload = () => {
+        if (!window.pdfjsLib) { reject(new Error('pdf.js no quedó disponible')); return; }
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/pdf/pdf.worker.min.js';
+        resolve(window.pdfjsLib);
+      };
+      s.onerror = () => { zarpPdfLib = null; reject(new Error('no se pudo cargar pdf.js')); };
+      document.head.appendChild(s);
+    });
+  }
+  return zarpPdfLib;
+}
+
+function zarpCargarDoc(url) {
+  if (!url) return Promise.reject(new Error('Zarpazo sin PDF'));
+  if (!zarpDocs.has(url)) {
+    // La URL se resuelve absoluta para que pdf.js también la encuentre al
+    // recargar una ruta anidada como /zarpazo/0.
+    const destino = new URL(url, document.baseURI).href;
+    const p = cargarPdfJs()
+      .then(lib => lib.getDocument({ url: destino, isEvalSupported: false }).promise)
+      .catch(err => { zarpDocs.delete(url); throw err; });
+    zarpDocs.set(url, p);
+  }
+  return zarpDocs.get(url);
+}
+
+function zarpAnchoRender() {
+  const css = zarpBookEl ? zarpBookEl.getBoundingClientRect().width : 0;
+  // Se dibuja a la resolución física real de la pantalla (hasta 4x) y, en
+  // pantallas de 1x, se sobrerrenderiza a 2x para que el texto del PDF quede
+  // igual de nítido en escritorio que en un móvil de alta densidad.
+  const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 4);
+  return Math.max(1, Math.min(2400, Math.round((css || 560) * dpr)));
+}
+
+function zarpAsegurarAncho(ancho) {
+  if (zarpAnchoCache === ancho) return;
+  zarpAnchoCache = ancho;
+  const viejas = [...zarpRenderCache.values()];
+  zarpRenderCache.clear();
+  // Se revocan un poco después para que las caras ya pintadas no parpadeen
+  // mientras se dibuja la nueva resolución.
+  viejas.forEach(p => p.then(u => setTimeout(() => URL.revokeObjectURL(u), 2000)).catch(() => {}));
+}
+
+/* Dibuja una página del PDF en un canvas fuera de pantalla y la devuelve como
+   blob URL interna (no se enlaza ni se expone en el DOM como imagen). */
+function zarpPaginaURL(z, indice, ancho) {
+  const clave = `${z.pdf}|${indice}|${ancho}`;
+  if (zarpRenderCache.has(clave)) return zarpRenderCache.get(clave);
+  const p = (async () => {
+    const doc = await zarpCargarDoc(z.pdf);
+    if (indice < 0 || indice >= doc.numPages) throw new Error('Página fuera de rango');
+    const page = await doc.getPage(indice + 1);
+    const base = page.getViewport({ scale: 1 });
+    const viewport = page.getViewport({ scale: ancho / base.width });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(viewport.width));
+    canvas.height = Math.max(1, Math.round(viewport.height));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob(b => b ? resolve(b) : reject(new Error('No se pudo generar la página')), 'image/png');
+    });
+    return URL.createObjectURL(blob);
+  })();
+  zarpRenderCache.set(clave, p);
+  p.catch(() => zarpRenderCache.delete(clave));
+  return p;
+}
+
+/* Portadas de la lista: página 1 del PDF dibujada en un <canvas>. */
+async function zarpRenderPortadas() {
+  const token = ++zarpPortadasToken;
+  const canvases = $$('.zarp-cover canvas[data-portada]');
+  if (!canvases.length) return;
+  await Promise.all(canvases.map(async canvas => {
+    if (canvas.dataset.zarpListo === '1') return;
+    const z = ZARPAZO.find(x => x.id === canvas.dataset.portada);
+    if (!z || !z.pdf) return;
+    try {
+      const doc = await zarpCargarDoc(z.pdf);
+      if (token !== zarpPortadasToken) return;
+      const page = await doc.getPage(1);
+      if (token !== zarpPortadasToken) return;
+      const base = page.getViewport({ scale: 1 });
+      const viewport = page.getViewport({ scale: 660 / base.width });
+      canvas.width = Math.max(1, Math.round(viewport.width));
+      canvas.height = Math.max(1, Math.round(viewport.height));
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      canvas.dataset.zarpListo = '1';
+    } catch (err) {
+      console.warn('No se pudo dibujar la portada de Zarpazo:', err);
+      const btn = canvas.closest('.zarp-cover');
+      if (btn) {
+        const card = btn.closest('.zarp-card');
+        btn.remove();
+        if (card) card.classList.add('zarp-sin-portada');
+      }
+    }
+  }));
+}
+
+function renderZarpazo() {
+  const box = $('#zarpList');
+  if (!box) return;
+  box.innerHTML = ZARPAZO.length ? ZARPAZO.map(z => {
+    const titulo = zarpTitulo(z);
+    const enlace = zarpHref(z);
+    return `<article class="zarp-card${z.pdf ? '' : ' zarp-sin-portada'}">
+      ${z.pdf ? `<a class="zarp-cover" href="${esc(enlace)}" data-zarp-open aria-label="Leer ${esc(titulo)}">
+        <canvas class="zarp-cover-canvas" data-portada="${esc(z.id)}" width="660" height="1020" role="img" aria-label="Portada de ${esc(titulo)}"></canvas>
+      </a>` : ''}
+      <div class="zarp-info">
+        <h3><a href="${esc(enlace)}" data-zarp-open aria-label="Leer ${esc(titulo)}">${esc(zarpEtiqueta(z))}</a></h3>
+        <p class="meta">${zarpMeta(z)}</p>
+        ${z.desc ? `<div class="zarp-desc body">${z.desc}</div>` : ''}
+        <div class="zarp-actions">
+          ${z.pdf ? `<a class="btn alt" href="${esc(z.pdf)}" download>Descargar PDF</a>` : ''}
+        </div>
+      </div>
+    </article>`;
+  }).join('') : '<p class="empty">Todavía no hay números de Zarpazo publicados.</p>';
+}
+
+/* La hoja se arma con franjas verticales anidadas: cada una gira un poco
+   respecto de la anterior alrededor de su borde izquierdo. Así el papel se
+   flexiona al girar, en vez de moverse como una tabla rígida. */
+async function zarpPrecargar(urls) {
+  await Promise.all(urls.filter(Boolean).map(async url => {
+    const im = new Image();
+    im.src = url;
+    try { await im.decode(); } catch (e) { /* se pintará cuando esté lista */ }
+  }));
+}
+
+function zarpHojaHTML(src) {
+  const n = ZARP_PLIEGUES;
+  let anidado = '';
+  for (let i = n - 1; i >= 0; i--) {
+    anidado = `<div class="zarp-fold"><div class="zarp-slice"><img src="${esc(src)}" alt="" draggable="false" decoding="sync" style="width:calc(${n * 100}% - ${n}px);left:calc(${-i * 100}% + ${i}px)"></div>${anidado}</div>`;
+  }
+  return anidado;
+}
+
+function zarpPintarCara(el, src) {
+  if (!el) return;
+  el.innerHTML = src ? zarpHojaHTML(src) : '';
+}
+
+function zarpAnunciar() {
+  const estado = $('#zarpEstado');
+  if (!estado) return;
+  if (!zarpTotal) { estado.textContent = ''; return; }
+  estado.textContent = zarpCara === 0 ? 'Anverso' : 'Reverso';
+}
+
+function zarpFallo(e) {
+  console.warn('No se pudo mostrar Zarpazo:', e);
+  zarpCancelarAnimacion();
+  zarpTotal = 0;
+  if (zarpBookEl) {
+    zarpBookEl.hidden = true;
+    zarpBookEl.style.visibility = '';
+  }
+  const err = $('#zarpError');
+  if (err) err.hidden = false;
+  const estado = $('#zarpEstado');
+  if (estado) estado.textContent = 'No se pudo mostrar el pasquín.';
+}
+
+/* La hoja solo tiene dos caras: anverso (página 1) y reverso (página 2).
+   Ambas se dibujan al abrir para que dar la vuelta sea inmediato. */
+async function zarpPintarCaras(z, token) {
+  const ancho = zarpAnchoRender();
+  zarpAsegurarAncho(ancho);
+  const [frente, reverso] = await Promise.all([
+    zarpPaginaURL(z, 0, ancho),
+    zarpPaginaURL(z, 1, ancho)
+  ]);
+  if (token !== zarpToken) return;
+  await zarpPrecargar([frente, reverso]);
+  if (token !== zarpToken) return;
+  zarpPintarCara(zarpFrenteEl, frente);
+  zarpPintarCara(zarpReversoEl, reverso);
+  zarpPlieguesFrente = zarpFrenteEl ? [...zarpFrenteEl.querySelectorAll('.zarp-fold')] : [];
+  zarpPlieguesReverso = zarpReversoEl ? [...zarpReversoEl.querySelectorAll('.zarp-fold')] : [];
+  if (zarpBookEl) {
+    zarpBookEl.hidden = false;
+    zarpBookEl.style.visibility = '';
+  }
+  const err = $('#zarpError');
+  if (err) err.hidden = true;
+  zarpDibujarCara();
+  zarpAnunciar();
+}
+
+async function zarpPrepararLector(z) {
+  const token = ++zarpToken;
+  zarpCancelarAnimacion();
+  if (zarpBookEl) {
+    zarpBookEl.hidden = true;
+    zarpBookEl.style.visibility = '';
+  }
+  const err = $('#zarpError');
+  if (err) err.hidden = true;
+  try {
+    const doc = await zarpCargarDoc(z.pdf);
+    if (token !== zarpToken) return;
+    if (doc.numPages < 2) throw new Error('El pasquín debe tener anverso y reverso');
+    zarpTotal = 2;
+    const page = await doc.getPage(1);
+    if (token !== zarpToken) return;
+    const base = page.getViewport({ scale: 1 });
+    if (zarpBookEl) {
+      zarpBookEl.style.setProperty('--zarp-ratio', String(base.width / base.height));
+      // Se hace medible la hoja (invisible) para dibujar exactamente al ancho
+      // que tendrá en pantalla, sin depender de un ancho de reserva.
+      zarpBookEl.hidden = false;
+      zarpBookEl.style.visibility = 'hidden';
+    }
+    await zarpPintarCaras(z, token);
+  } catch (e) {
+    if (token !== zarpToken) return;
+    zarpFallo(e);
+  }
+}
+
+function renderZarpazoLeer() {
+  const z = ZARPAZO.find(x => x.id === S.openZarp);
+  if (!z) return;
+  zarpActualId = z.id;
+  zarpCancelarAnimacion();
+  zarpTotal = 0;
+  zarpCara = 0;
+  zarpObjetivo = 0;
+  zarpAngulo = 0;
+  zarpVel = 0;
+  zarpFlexion = 0;
+  zarpFlexionVel = 0;
+  zarpDireccion = 1;
+  zarpPlieguesFrente = [];
+  zarpPlieguesReverso = [];
+
+  const modal = $('#zarpModal');
+  if (modal) modal.setAttribute('aria-label', zarpTitulo(z));
+  if (zarpBookEl) {
+    zarpBookEl.hidden = true;
+    zarpBookEl.style.visibility = '';
+  }
+  zarpPintarCara(zarpFrenteEl, '');
+  zarpPintarCara(zarpReversoEl, '');
+  const err = $('#zarpError');
+  if (err) err.hidden = true;
+  const estado = $('#zarpEstado');
+  if (estado) estado.textContent = '';
+
+  zarpPrepararLector(z);
+}
+
+/* Dibujo de la hoja: un solo elemento gira sobre su centro con un resorte
+   amortiguado; las franjas se curvan según la velocidad y la sombra y la luz
+   acompañan el movimiento. La cara que no mira al frente se oculta a mano al
+   cruzar el canto para que nunca se apilen ni se vea el reverso espejado. */
+function zarpDibujarCara() {
+  if (!zarpBookEl || !zarpLeafEl) return;
+  const mostrarReverso = zarpAngulo <= -90;
+  if (zarpFrenteEl) zarpFrenteEl.style.visibility = mostrarReverso ? 'hidden' : 'visible';
+  if (zarpReversoEl) zarpReversoEl.style.visibility = mostrarReverso ? 'visible' : 'hidden';
+  // En reposo la hoja queda plana, como una imagen normal: así el navegador
+  // no la rasteriza dentro de un plano 3D ni la ablanda en escritorio.
+  if (!zarpStageEl || !zarpStageEl.classList.contains('is-girando')) {
+    zarpLeafEl.style.removeProperty('transform');
+    zarpLeafEl.style.removeProperty('--zarp-sombra');
+    for (const pl of zarpPlieguesFrente) pl.style.removeProperty('transform');
+    for (const pl of zarpPlieguesReverso) pl.style.removeProperty('transform');
+    zarpBookEl.style.setProperty('--zarp-luz', '0');
+    return;
+  }
+  const rad = zarpAngulo * Math.PI / 180;
+  const absSen = Math.abs(Math.sin(rad));
+  const lift = absSen * 46;
+  const tiltZ = Math.max(-1.5, Math.min(1.5, -zarpVel * 0.0024)) * absSen;
+  const tiltX = absSen * 0.7;
+  zarpLeafEl.style.transform = `translateZ(${lift.toFixed(2)}px) rotateY(${zarpAngulo.toFixed(3)}deg) rotateZ(${tiltZ.toFixed(3)}deg) rotateX(${tiltX.toFixed(3)}deg)`;
+  const flexFrente = `rotateY(${zarpFlexion.toFixed(3)}deg)`;
+  for (const pl of zarpPlieguesFrente) pl.style.transform = flexFrente;
+  const flexReverso = `rotateY(${(-zarpFlexion).toFixed(3)}deg)`;
+  for (const pl of zarpPlieguesReverso) pl.style.transform = flexReverso;
+  zarpBookEl.style.setProperty('--zarp-luz', (absSen * 0.85).toFixed(3));
+  const sombraY = 18 + absSen * 28;
+  const sombraBlur = 42 + absSen * 44;
+  const sombraAlfa = (0.38 + absSen * 0.12).toFixed(2);
+  zarpLeafEl.style.setProperty('--zarp-sombra', `0 ${sombraY.toFixed(1)}px ${sombraBlur.toFixed(1)}px rgba(0, 0, 0, ${sombraAlfa})`);
+}
+
+function zarpFlexionObjetivo() {
+  const absSen = Math.abs(Math.sin(zarpAngulo * Math.PI / 180));
+  return Math.max(-5, Math.min(5, -zarpVel * 0.0072 + zarpDireccion * absSen * 0.9));
+}
+
+function zarpIntegrarFlexion(dt) {
+  const pasos = Math.max(1, Math.ceil(dt / (1 / 120)));
+  const h = dt / pasos;
+  for (let i = 0; i < pasos; i++) {
+    const objetivoFlex = zarpFlexionObjetivo();
+    const a = -ZARP_FLEX_K * (zarpFlexion - objetivoFlex) - ZARP_FLEX_C * zarpFlexionVel;
+    zarpFlexionVel += a * h;
+    zarpFlexion += zarpFlexionVel * h;
+  }
+}
+
+function zarpCuadro(t) {
+  zarpRAF = 0;
+  if (!zarpAnimando) return;
+  const ahora = typeof t === 'number' ? t : performance.now();
+  let dt = zarpUltimoCuadro ? (ahora - zarpUltimoCuadro) / 1000 : 1 / 60;
+  zarpUltimoCuadro = ahora;
+  dt = Math.max(0.001, Math.min(0.05, dt));
+  const pasos = Math.max(1, Math.ceil(dt / (1 / 120)));
+  const h = dt / pasos;
+  let asentado = Math.abs(zarpAngulo - zarpObjetivo) < 0.25 && Math.abs(zarpVel) < 14;
+  for (let i = 0; i < pasos; i++) {
+    if (!asentado) {
+      const a = -ZARP_RESORTE_K * (zarpAngulo - zarpObjetivo) - ZARP_RESORTE_C * zarpVel;
+      zarpVel += a * h;
+      zarpAngulo += zarpVel * h;
+      if (Math.abs(zarpAngulo - zarpObjetivo) < 0.25 && Math.abs(zarpVel) < 14) asentado = true;
+    }
+  }
+  if (asentado) {
+    zarpAngulo = zarpObjetivo;
+    zarpVel = 0;
+  }
+  zarpIntegrarFlexion(dt);
+  if (asentado && Math.abs(zarpFlexion) < 0.12 && Math.abs(zarpFlexionVel) < 8) {
+    zarpFlexion = 0;
+    zarpFlexionVel = 0;
+    if (zarpStageEl) zarpStageEl.classList.remove('is-girando');
+    zarpDibujarCara();
+    zarpAnimando = false;
+    zarpUltimoCuadro = 0;
+    zarpAnunciar();
+    return;
+  }
+  zarpDibujarCara();
+  zarpRAF = requestAnimationFrame(zarpCuadro);
+}
+
+function zarpAsentar() {
+  if (zarpRAF) { cancelAnimationFrame(zarpRAF); zarpRAF = 0; }
+  zarpArrastre = null;
+  if (zarpBookEl) zarpBookEl.classList.remove('is-arrastrando');
+  if (zarpStageEl) zarpStageEl.classList.remove('is-girando');
+  zarpAngulo = zarpObjetivo;
+  zarpVel = 0;
+  zarpFlexion = 0;
+  zarpFlexionVel = 0;
+  zarpAnimando = false;
+  zarpUltimoCuadro = 0;
+  zarpDibujarCara();
+  zarpAnunciar();
+}
+
+function zarpCancelarAnimacion() {
+  if (zarpRAF) { cancelAnimationFrame(zarpRAF); zarpRAF = 0; }
+  zarpAnimando = false;
+  zarpUltimoCuadro = 0;
+  zarpArrastre = null;
+  if (zarpBookEl) zarpBookEl.classList.remove('is-arrastrando');
+  if (zarpStageEl) zarpStageEl.classList.remove('is-girando');
+  if (zarpLeafEl) zarpLeafEl.style.removeProperty('transform');
+}
+
+function zarpIniciarResorte() {
+  if (!zarpTotal) return;
+  if (zarpSinMovimiento()) { zarpAsentar(); return; }
+  if (zarpStageEl) zarpStageEl.classList.add('is-girando');
+  zarpAnimando = true;
+  if (!zarpRAF) {
+    zarpUltimoCuadro = 0;
+    zarpRAF = requestAnimationFrame(zarpCuadro);
+  }
+}
+
+function zarpIrA(cara) {
+  if (!zarpTotal) return;
+  const destino = cara === 1 ? 1 : 0;
+  if (destino === zarpCara) return;
+  zarpCara = destino;
+  zarpObjetivo = destino ? ZARP_ANG_REVERSO : 0;
+  zarpDireccion = destino ? 1 : -1;
+  zarpIniciarResorte();
+}
+
+function zarpAlternar() {
+  zarpIrA(zarpCara === 0 ? 1 : 0);
+}
+
+function zarpIniciarArrastre(e) {
+  if (!zarpTotal || zarpArrastre) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  zarpArrastre = {
+    id: e.pointerId,
+    tipo: e.pointerType,
+    x0: e.clientX,
+    y0: e.clientY,
+    ang0: zarpAngulo,
+    inicioCara: zarpAngulo <= -90 ? 1 : 0,
+    movido: false,
+    vel: 0,
+    ultimoT: performance.now()
+  };
+  try { if (zarpBookEl) zarpBookEl.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ }
+}
+
+function zarpMoverArrastre(e) {
+  const a = zarpArrastre;
+  if (!a || e.pointerId !== a.id) return;
+  const dx = e.clientX - a.x0;
+  const dy = e.clientY - a.y0;
+  if (!a.movido) {
+    if (Math.abs(dx) < 6) return;
+    if (a.tipo !== 'mouse' && Math.abs(dy) > Math.abs(dx)) return;
+    if (zarpSinMovimiento()) return;
+    a.movido = true;
+    if (zarpStageEl) zarpStageEl.classList.add('is-girando');
+    if (zarpRAF) { cancelAnimationFrame(zarpRAF); zarpRAF = 0; }
+    zarpAnimando = false;
+    zarpUltimoCuadro = 0;
+    if (zarpBookEl) zarpBookEl.classList.add('is-arrastrando');
+  }
+  if (e.cancelable) e.preventDefault();
+  const ancho = zarpBookEl ? zarpBookEl.getBoundingClientRect().width : 0;
+  if (!ancho) return;
+  let ang = a.ang0 + (dx / ancho) * 180 * 1.18;
+  ang = Math.max(ZARP_ANG_REVERSO, Math.min(0, ang));
+  const ahora = performance.now();
+  const pausa = ahora - a.ultimoT;
+  if (pausa > 100) a.vel = 0;
+  const dt = Math.max(0.001, Math.min(0.05, pausa / 1000));
+  const delta = ang - zarpAngulo;
+  if (Math.abs(delta) > 0.005) {
+    const v = delta / dt;
+    a.vel = a.vel * 0.65 + v * 0.35;
+    a.ultimoT = ahora;
+  }
+  zarpAngulo = ang;
+  zarpVel = Math.max(-900, Math.min(900, a.vel));
+  zarpDireccion = dx < 0 ? 1 : -1;
+  zarpIntegrarFlexion(dt);
+  zarpDibujarCara();
+}
+
+function zarpSoltarArrastre(e, cancelado) {
+  const a = zarpArrastre;
+  if (!a || e.pointerId !== a.id) return;
+  zarpArrastre = null;
+  if (zarpBookEl) zarpBookEl.classList.remove('is-arrastrando');
+  if (!a.movido) {
+    if (cancelado) return;
+    const dx = e.clientX - a.x0;
+    const dy = e.clientY - a.y0;
+    if (a.tipo !== 'mouse' && dy >= 80 && dy > Math.abs(dx) * 1.4) {
+      S.openZarp = null;
+      go('zarpazo');
+      return;
+    }
+    zarpAlternar();
+    return;
+  }
+  if (cancelado) {
+    zarpCara = a.inicioCara;
+    zarpObjetivo = zarpCara ? ZARP_ANG_REVERSO : 0;
+    zarpDireccion = zarpCara ? 1 : -1;
+    zarpVel = 0;
+    zarpIniciarResorte();
+    return;
+  }
+  const ahora = performance.now();
+  const vel = ahora - a.ultimoT > 120 ? 0 : a.vel;
+  const pred = zarpAngulo + vel * 0.14;
+  const destino = pred < -90 ? 1 : 0;
+  zarpCara = destino;
+  zarpObjetivo = destino ? ZARP_ANG_REVERSO : 0;
+  zarpDireccion = destino ? 1 : -1;
+  zarpVel = Math.max(-750, Math.min(750, vel));
+  zarpIniciarResorte();
+}
+
+function abrirModalZarpazo() {
+  const modal = $('#zarpModal');
+  if (!modal) return;
+  modal.hidden = false;
+  document.body.classList.add('zarp-modal-open');
+  const sheet = $('.sheet');
+  if (sheet) sheet.inert = true;
+  modal.focus({ preventScroll: true });
+}
+
+function cerrarModalZarpazo() {
+  const modal = $('#zarpModal');
+  if (!modal) return;
+  modal.hidden = true;
+  document.body.classList.remove('zarp-modal-open');
+  const sheet = $('.sheet');
+  if (sheet) sheet.inert = false;
+  zarpCancelarAnimacion();
+  zarpToken++;
+  if (zarpFoco && typeof zarpFoco.focus === 'function' && document.contains(zarpFoco)) {
+    zarpFoco.focus({ preventScroll: true });
+  }
+  zarpFoco = null;
+}
+
+
 /* Render: comunicados */
 function renderComs() {
   $('#comList').innerHTML = COMS.map((c, i) => `
@@ -479,10 +1054,18 @@ function renderComs() {
 
 /* Rutas reales (/noticias, /agenda...). En el respaldo de GitHub Pages se usa
    hash (#noticias): allí no hay rewrites y las rutas reales darían 404. */
-const VIEWS = ['portada', 'noticias', 'recortes', 'recorte', 'agenda', 'efemerides', 'comunicados', 'contacto'];
+const VIEWS = ['portada', 'noticias', 'recortes', 'recorte', 'agenda', 'efemerides', 'comunicados', 'zarpazo', 'contacto'];
+const RUTAS = [...VIEWS, 'zarpazo-leer'];
 const ES_PAGES = /\.github\.io$/i.test(location.hostname);
 const BASE = ES_PAGES ? '/porlaanarquia/' : '/';
 const hrefDe = v => ES_PAGES ? '#' + v : BASE + v;
+const zarpHref = z => hrefDe(`zarpazo/${z.numero}`);
+const zarpDeRuta = ruta => {
+  const m = /^zarpazo\/(\d+)$/.exec(ruta);
+  if (!m) return null;
+  const numero = Number(m[1]);
+  return ZARPAZO.find(z => Number(z.numero) === numero) || null;
+};
 
 function rutaActual() {
   if (ES_PAGES) return location.hash.replace(/^#\/?/, '');
@@ -494,17 +1077,34 @@ function rutaActual() {
 function route() {
   const ruta = rutaActual();
   let v = ruta;
-  if (!VIEWS.includes(v)) {
+  const zRuta = zarpDeRuta(ruta);
+  if (zRuta) {
+    S.openZarp = zRuta.id;
+    v = 'zarpazo-leer';
+  } else if (/^zarpazo\/\d+$/.test(ruta)) {
+    go('zarpazo', true);
+    return;
+  } else if (!RUTAS.includes(v)) {
     v = 'portada';
     if (!ES_PAGES && ruta) history.replaceState(null, '', hrefDe('portada'));
   }
   if (v === 'recorte' && !S.openRec) { go('recortes', true); return; }
-  VIEWS.forEach(x => { $('#v-' + x).hidden = x !== v; });
+  if (v === 'zarpazo-leer' && !S.openZarp) { go('zarpazo', true); return; }
+  const vista = v === 'zarpazo-leer' ? 'zarpazo' : v;
+  VIEWS.forEach(x => { const el = $('#v-' + x); if (el) el.hidden = x !== vista; });
   $$('.nav a').forEach(a => a.removeAttribute('aria-current'));
-  const activo = $(`.nav a[href="${hrefDe(v === 'recorte' ? 'recortes' : v)}"]`);
+  const navKey = v === 'recorte' ? 'recortes' : v === 'zarpazo-leer' ? 'zarpazo' : v;
+  const activo = $(`.nav a[href="${hrefDe(navKey)}"]`);
   if (activo) activo.setAttribute('aria-current', 'page');
   if (v === 'noticias') renderReader();
   if (v === 'recorte') renderRecorte();
+  if (v === 'zarpazo-leer') {
+    renderZarpazoLeer();
+    abrirModalZarpazo();
+  } else {
+    cerrarModalZarpazo();
+  }
+  if (v === 'zarpazo') zarpRenderPortadas();
   window.scrollTo(0, 0);
 }
 
@@ -533,13 +1133,14 @@ document.addEventListener('click', e => {
   else if (href.charAt(0) === '/' && href.indexOf('//') !== 0) ruta = href.slice(1);
   if (!ruta) return;
   e.preventDefault();
+  if (a.hasAttribute('data-zarp-open')) zarpFoco = a;
   go(ruta);
 });
 
 // Enlaces antiguos con hash en el dominio propio: se canonizan a ruta real.
 if (!ES_PAGES && /^#/.test(location.hash)) {
   const legado = location.hash.replace(/^#\/?/, '');
-  if (VIEWS.includes(legado)) history.replaceState(null, '', hrefDe(legado));
+  if (RUTAS.includes(legado)) history.replaceState(null, '', hrefDe(legado));
 }
 
 /* Eventos */
@@ -549,6 +1150,13 @@ document.addEventListener('click', e => {
   if (t.dataset.open) { S.open = t.dataset.open; return go('noticias'); }
   if (t.dataset.openrec) { S.openRec = t.dataset.openrec; return go('recorte'); }
   if ('gorec' in t.dataset) { S.openRec = null; return go('recortes'); }
+  if (t.dataset.openzarp) {
+    const z = ZARPAZO.find(x => x.id === t.dataset.openzarp);
+    zarpFoco = t;
+    if (z) { S.openZarp = z.id; return go(`zarpazo/${z.numero}`); }
+    return;
+  }
+  if ('closezarp' in t.dataset) { S.openZarp = null; return go('zarpazo'); }
   if ('close' in t.dataset) { S.open = null; renderReader(); return window.scrollTo(0, 0); }
   if (t.dataset.cat) { S.cat = t.dataset.cat; return renderNews(); }
   if (t.dataset.rec) { S.rec = t.dataset.rec; return renderRecortes(); }
@@ -584,6 +1192,51 @@ $('#form').addEventListener('submit', e => {
   $('#status').textContent = 'Se abrirá tu cliente de correo con el mensaje listo para enviar.';
 });
 
+/* Lector de Zarpazo: la hoja entera responde al clic o toque, se puede
+   arrastrar con el puntero, deslizar el dedo, usar el teclado y cerrar
+   tocando fuera o deslizando hacia abajo. Sin controles visibles. */
+document.addEventListener('keydown', e => {
+  const modal = $('#zarpModal');
+  if (!modal || modal.hidden) return;
+  if (e.key === 'Escape') { e.preventDefault(); S.openZarp = null; return go('zarpazo'); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); return zarpIrA(1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); return zarpIrA(0); }
+});
+if (zarpStageEl && zarpBookEl) {
+  const bloquear = e => e.preventDefault();
+  zarpStageEl.addEventListener('contextmenu', bloquear);
+  zarpStageEl.addEventListener('dragstart', bloquear);
+
+  zarpBookEl.addEventListener('pointerdown', zarpIniciarArrastre);
+  window.addEventListener('pointermove', e => {
+    if (zarpArrastre && e.pointerId === zarpArrastre.id) zarpMoverArrastre(e);
+  }, { passive: false });
+  window.addEventListener('pointerup', e => zarpSoltarArrastre(e, false));
+  window.addEventListener('pointercancel', e => zarpSoltarArrastre(e, true));
+
+  // Al cambiar el tamaño de la ventana se vuelve a dibujar la hoja a la
+  // resolución del nuevo ancho para que el texto siga nítido.
+  window.addEventListener('resize', () => {
+    clearTimeout(zarpResizeTimer);
+    zarpResizeTimer = setTimeout(() => {
+      const modal = $('#zarpModal');
+      if (!modal || modal.hidden) return;
+      const z = ZARPAZO.find(x => x.id === S.openZarp);
+      if (!z || !zarpTotal) return;
+      if (zarpAnimando || zarpArrastre) zarpAsentar();
+      const token = ++zarpToken;
+      zarpPintarCaras(z, token).catch(e => { if (token === zarpToken) zarpFallo(e); });
+    }, 180);
+  });
+}
+const zarpList = $('#zarpList');
+if (zarpList) {
+  zarpList.addEventListener('contextmenu', e => {
+    if (e.target.closest('.zarp-cover')) e.preventDefault();
+  });
+  zarpList.addEventListener('dragstart', e => e.preventDefault());
+}
+
 /* Tema */
 const root = document.documentElement, tbtn = $('#themeBtn');
 const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
@@ -596,11 +1249,11 @@ syncTheme();
 async function arrancar() {
   try {
     await cargarDatos();
-    renderPortada(); renderNews(); renderRecortes(); renderAgenda(); renderEfem(); renderComs(); route();
+    renderPortada(); renderNews(); renderRecortes(); renderAgenda(); renderEfem(); renderComs(); renderZarpazo(); route();
   } catch (err) {
     console.error('No se pudieron cargar los datos:', err);
     const aviso = '<p class="empty">No se pudieron cargar los datos. Revisa la conexión o los archivos de <code>datos/</code>.</p>';
-    ['#boxcoms', '#newsGrid', '#recList', '#agList', '#efList', '#comList'].forEach(sel => { const el = $(sel); if (el) el.innerHTML = aviso; });
+    ['#boxcoms', '#newsGrid', '#recList', '#agList', '#efList', '#comList', '#zarpList'].forEach(sel => { const el = $(sel); if (el) el.innerHTML = aviso; });
   }
 }
 arrancar();

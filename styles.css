@@ -59,6 +59,7 @@ h1, h2, h3, h4 { text-wrap: balance; }
   margin-top: 12px; font-size: 14px; line-height: 1.35; text-transform: uppercase; letter-spacing: .04em; }
 .dateline .year { text-transform: none; font-family: var(--f-head); font-weight: 700; letter-spacing: .12em; }
 .dateline b { color: var(--accent); font-weight: 700; text-align: right; margin-left: auto; }
+.dateline .movil { display: none; }
 
 .nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 26px; padding: 9px 0;
   border-top: 3px double var(--ink); border-bottom: 3px double var(--ink); }
@@ -279,6 +280,68 @@ h1, h2, h3, h4 { text-wrap: balance; }
 .coms details p { margin-top: 10px; font-size: 15.5px; text-align: justify; hyphens: auto; }
 .coms details[open] summary h3::before { content: "\2014\00a0"; color: var(--accent); }
 
+/* Zarpazo (suplemento) */
+.zarp-list { max-width: 860px; margin: 0 auto; }
+.zarp-card { display: grid; grid-template-columns: minmax(140px, 210px) minmax(0, 1fr); gap: 28px; align-items: start; padding: 22px 0 26px; border-top: 3px double var(--ink); }
+.zarp-card.zarp-sin-portada { grid-template-columns: minmax(0, 1fr); }
+.zarp-card + .zarp-card { margin-top: 22px; }
+.zarp-cover { display: block; padding: 0; border: 0; background: #fff; cursor: pointer; text-decoration: none; box-shadow: 0 10px 26px rgba(0, 0, 0, .24); }
+.zarp-cover canvas { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; transition: transform .25s ease; background: #fff; }
+.zarp-cover:hover canvas { transform: scale(1.012); }
+.zarp-info { min-width: 0; }
+.zarp-info h3 { font-family: var(--f-head); font-weight: 900; font-size: clamp(19px, 2.4vw, 24px); line-height: 1.2; margin-bottom: 8px; }
+.zarp-info h3 a { color: inherit; text-decoration: none; }
+.zarp-info h3 a:hover { color: var(--accent); }
+.zarp-info .meta { font-size: 13.5px; margin-bottom: 16px; }
+.zarp-desc { font-size: 15.5px; margin-bottom: 14px; }
+.zarp-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.zarp-actions .btn { display: inline-block; text-decoration: none; }
+
+/* Lector de Zarpazo: modal en penumbra con solo la hoja, nada más */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+body.zarp-modal-open { overflow: hidden; }
+.zarp-modal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 14px; overflow: hidden; outline: none; }
+.zarp-modal[hidden] { display: none; }
+.zarp-backdrop { position: absolute; inset: 0; border: 0; padding: 0; margin: 0; cursor: pointer;
+  background: radial-gradient(circle at 50% 47%, rgba(43, 37, 30, .96) 0%, rgba(20, 17, 13, .985) 62%, rgba(10, 8, 6, .995) 100%); }
+.zarp-error { position: relative; z-index: 1; grid-area: 1 / 1; max-width: 32ch; margin: 0; color: #f3ead8; font-size: 15px; line-height: 1.5; text-align: center; }
+.zarp-error[hidden] { display: none; }
+.zarp-stage { position: relative; z-index: 1; grid-area: 1 / 1; touch-action: none; }
+.zarp-flipbook { position: relative; width: min(calc(100vw - 28px), 560px, calc(88vh * var(--zarp-ratio, .647))); width: min(calc(100vw - 28px), 560px, calc(88dvh * var(--zarp-ratio, .647))); aspect-ratio: var(--zarp-ratio, .647); cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
+.zarp-flipbook.is-arrastrando { cursor: grabbing; }
+.zarp-flipbook[hidden] { display: none; }
+
+/* Panfleto: una sola hoja con dos caras (anverso y reverso) que gira sobre su
+   centro. El ángulo, la flexión de las seis franjas y la sombra los mueve el
+   resorte de app.js (requestAnimationFrame) para que el papel acompañe el
+   gesto y no se sienta como una tabla.
+   En reposo todo queda plano (sin perspectiva, preserve-3d, transforms ni
+   will-change): el navegador compone la hoja como una imagen normal y no la
+   ablanda al rasterizarla como textura 3D. El contexto 3D solo se activa con
+   .is-girando mientras la hoja se mueve. */
+.zarp-leaf { position: absolute; inset: 0; transform-origin: 50% 50%; pointer-events: none; }
+.zarp-cara { position: absolute; inset: 0; background: transparent; box-shadow: var(--zarp-sombra, 0 18px 42px rgba(0, 0, 0, .38)); }
+.zarp-frente { visibility: visible; }
+.zarp-reverso { visibility: hidden; }
+.zarp-cara::after { content: ""; position: absolute; inset: 0; opacity: var(--zarp-luz, 0); pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 248, 222, .05) 0%, rgba(0, 0, 0, .08) 32%, rgba(0, 0, 0, .3) 78%, rgba(0, 0, 0, .16) 100%); }
+.zarp-cara > .zarp-fold { width: calc(100% / 6); }
+.zarp-fold { position: absolute; top: 0; left: 0; height: 100%; transform-origin: 0 50%; }
+.zarp-fold .zarp-fold { left: 100%; width: 100%; }
+.zarp-slice { position: absolute; inset: 0 -1px 0 0; overflow: hidden; background: #fff; }
+.zarp-slice img { position: absolute; top: 0; height: 100%; max-width: none; display: block; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
+.zarp-stage.is-girando { perspective: 2200px; perspective-origin: 50% 46%; }
+.zarp-stage.is-girando .zarp-flipbook,
+.zarp-stage.is-girando .zarp-leaf,
+.zarp-stage.is-girando .zarp-cara,
+.zarp-stage.is-girando .zarp-fold { transform-style: preserve-3d; }
+.zarp-stage.is-girando .zarp-leaf { will-change: transform; }
+.zarp-stage.is-girando .zarp-reverso { transform: rotateY(180deg); }
+@media (max-width: 640px) {
+  .zarp-modal { padding: 10px; }
+  .zarp-flipbook { width: min(calc(100vw - 20px), 560px, calc(88vh * var(--zarp-ratio, .647))); width: min(calc(100vw - 20px), 560px, calc(88dvh * var(--zarp-ratio, .647))); }
+}
+
 /* Contacto */
 .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 0; max-width: 860px; margin: 0 auto; }
 .contact > div { padding: 4px 24px; min-width: 0; }
@@ -319,8 +382,11 @@ textarea.field { min-height: 120px; resize: vertical; }
   .ag, .ef { grid-template-columns: 62px 1fr; gap: 12px; }
   .ag .btn { grid-column: 2; justify-self: start; }
   .coms summary { flex-direction: column; gap: 2px; }
+  .zarp-card { grid-template-columns: 112px minmax(0, 1fr); gap: 16px; }
+  .zarp-info h3 { font-size: 18px; }
+  .zarp-actions .btn { padding: 6px 10px; }
   .nav { gap: 2px 16px; }
-  .dateline { display: block; text-align: left; }
-  .dateline .year { display: block; text-align: left; }
-  .dateline b { display: block; margin-left: 0; text-align: right; }
+  .dateline { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 8px; }
+  .dateline .largo { display: none; }
+  .dateline .movil { display: inline; }
 }

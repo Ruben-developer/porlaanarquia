@@ -10,6 +10,7 @@ Dominio final: `porlaanarquia.antarquia.cl`
 - [x] Secciones navegables: Portada, Noticias, Recortes, Agenda, Efemérides, Comunicados, Contacto.
 - [x] Modo diurno / nocturno, buscador y filtros, agenda guardada en `localStorage`.
 - [x] Portada ajustada: nuevo lema, «Año I» dinámico, fecha a la derecha, imagen de *La Protesta* y título sin línea.
+- [x] Cabecera móvil en una sola línea: «Año I - Stgo» a la izquierda y fecha corta (`MIE 23 DIC 2026`) a la derecha; en escritorio se mantiene la fecha completa.
 - [x] Eliminado el aviso «Maqueta de rediseño» de la barra superior.
 - [x] Portada a dos columnas (bienvenida 2/3, últimos comunicados 1/3) y textos de bienvenida nuevos.
 - [x] Correo de contacto real: `contacto-porlaanarquia@riseup.net`.
@@ -36,6 +37,8 @@ Dominio final: `porlaanarquia.antarquia.cl`
 - [x] Portada con «Últimas noticias» bajo el grabado, «Del archivo», eventos del mes y efeméride.
 - [x] **Recortes → Lecturas** y **Agenda → Eventos** en la interfaz, conservando rutas y archivos.
 - [x] **Publicación en un paso**: `scripts/publicar.sh` valida, abre el PR, espera el CI, mergea y verifica el deploy de Workers.
+- [x] **Publicación separada de la cosecha**: `scripts/publicar-cosecha.sh` aplica solo los cambios de `datos/` sobre `origin/main` en un worktree temporal; el cron con `PUBLICAR=1` ya no arrastra `develop` ni Zarpazo.
+- [x] `publicar.sh` sincroniza `develop` con `origin/develop` antes de subir y la deja al día al terminar (corrige el `non-fast-forward` del cron).
 - [x] **Sincronización automática** `main → develop` y CI también en `main` (commits de Pages CMS).
 - [x] **Bandeja de prensa** sin IA: `scripts/bandeja.py` lee RSS/Atom de `datos/fuentes.json`; versión local y Action diario.
 
@@ -59,6 +62,39 @@ Dominio final: `porlaanarquia.antarquia.cl`
 - [x] Probar Pages CMS de punta a punta: se subió `assets/1.png`, se editó una
       efeméride y se agregó la actividad «Comedor Vegano»; los commits del CMS
       (`b121380`, `b3d6779`, `ed4bd33`, `7125ba6`) y el deploy salieron bien.
+
+## Zarpazo (pasquín)
+
+- [x] Colección `datos/zarpazo.json` y sección **Zarpazo** (`/zarpazo`) con
+      encabezado **Zarpazo** y subtítulo **PASQUÍN**; cada número muestra
+      solo `N°0 · AGUA` en tipografía más pequeña, sin repetir «Zarpazo» ni
+      «PASQUÍN», con portada, lectura al hacer clic en la portada o el número
+      (`/zarpazo/0`) y **Descargar PDF** directo; sin botón «Leer» redundante,
+      sin cantidad de caras ni textos de «suplemento».
+- [x] Lector en modal (`/zarpazo/<numero>`, por ejemplo `/zarpazo/0`) que
+      contiene solo la hoja, sin cabecera, botones ni contador: panfleto de una
+      hoja con dos caras (anverso y reverso) que gira sobre su centro con un
+      resorte amortiguado,
+      flexión en seis franjas, luz y sombra dinámicas; un clic o toque en
+      cualquier parte de la hoja alterna anverso y reverso, además de arrastrar,
+      deslizar, teclado y cierre tocando fuera, deslizando hacia abajo, con
+      `Esc` o Atrás; sin enlaces a imágenes y con el PDF como única copia desde
+      la lista.
+- [x] Zarpazo N°0 «Agua» (diciembre 2026, Puente Alto) con su PDF en
+      `assets/zarpazo/`.
+- [x] Lector con pdf.js 3.11.174 autoalojado en `assets/pdf/` (licencia Apache
+      2.0): las caras y la portada se dibujan directamente desde el PDF a la
+      resolución física de la pantalla, con sobrerrender de 2× en pantallas de
+      1× para que el texto también se vea nítido en escritorio, sin WebP por
+      página ni script de conversión.
+- [x] Nitidez en escritorio: la hoja queda plana en reposo (sin perspectiva,
+      `preserve-3d`, transforms ni `will-change`) y el contexto 3D con la
+      flexión se activa solo durante el giro; así el texto en reposo se ve
+      igual de nítido que una imagen fija.
+- [x] Nombre visible **Zarpazo** con el descriptor **PASQUÍN**; lector PDF
+      como experiencia principal y PDF como copia portable/imprimible.
+- [x] Zarpazo revisado en beta y publicado en producción el 2026-12-29
+      (lector PDF, tarjeta simplificada y cambio de nombre).
 
 ## Publicado en Cloudflare Workers
 

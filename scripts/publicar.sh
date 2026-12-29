@@ -62,7 +62,15 @@ if git status --short | grep -q .; then
   morir "quedaron cambios sin commitear (revisa .gitignore)"
 fi
 
-paso "3/6 · Subiendo develop"
+paso "3/6 · Sincronizando y subiendo develop"
+git fetch -q origin develop
+if ! git merge-base --is-ancestor origin/develop HEAD; then
+  if ! git rebase origin/develop; then
+    git rebase --abort 2>/dev/null || true
+    morir "no se pudo rebasar develop sobre origin/develop; resuelve los conflictos y vuelve a publicar"
+  fi
+  aviso "develop actualizada con origin/develop"
+fi
 git push -q origin develop
 aviso "develop al día"
 
@@ -126,6 +134,16 @@ for _ in $(seq 1 60); do
   fi
   sleep 5
 done
+
+# Y se avanza la rama local para que la próxima corrida no quede atrasada.
+git fetch -q origin develop
+if git merge-base --is-ancestor origin/develop HEAD; then
+  aviso "develop local al día"
+elif git merge --ff-only -q origin/develop; then
+  aviso "develop local actualizada con origin/develop"
+else
+  aviso "aviso: develop local tiene cambios propios; no se actualizó automáticamente"
+fi
 
 url="https://porlaanarquia.antarquia.cl/"
 printf '\n\033[32m✓ Publicado\033[0m  %s\n' "$url"

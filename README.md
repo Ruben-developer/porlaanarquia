@@ -8,14 +8,15 @@ Sitio publicado: **https://porlaanarquia.antarquia.cl/**
 
 ## Estructura
 
-- `index.html` — portada y secciones (noticias, lecturas, eventos, efemérides, comunicados, contacto).
+- `index.html` — portada y secciones (noticias, lecturas, eventos, efemérides, comunicados, zarpazo, contacto).
 - `styles.css` — estética de prensa libertaria: papel envejecido, tinta negra y acento rojo, con edición diurna y nocturna.
 - `app.js` — lógica: carga los datos, filtros, búsqueda, agenda guardada y navegación por rutas reales.
-- `datos/` — contenido editable: `noticias.json`, `recortes.json`, `agenda.json`, `efemerides.json`, `comunicados.json`, `portada.json` (imagen de cabecera) y `fuentes.json` (medios de la bandeja).
-- `assets/` — portada de la cabecera, fuentes autoalojadas e imágenes subidas desde el CMS.
+- `datos/` — contenido editable: `noticias.json`, `recortes.json`, `agenda.json`, `efemerides.json`, `comunicados.json`, `zarpazo.json` (suplementos), `portada.json` (imagen de cabecera) y `fuentes.json` (medios de la bandeja).
+- `assets/` — portada de la cabecera, fuentes autoalojadas e imágenes subidas desde el CMS. Los PDF de Zarpazo viven en `assets/zarpazo/` y el lector de PDF (pdf.js, licencia Apache 2.0) en `assets/pdf/`.
 - `.pages.yml` — configuración de Pages CMS para editar los JSON con formularios.
 - `scripts/validar.mjs` — revisa los datos antes de publicar (`node scripts/validar.mjs`).
 - `scripts/publicar.sh` — valida, abre el PR, espera el CI y publica en un paso.
+- `scripts/publicar-cosecha.sh` — publica solo la cosecha en `datos/` sobre `main`, sin arrastrar el resto de `develop`.
 - `scripts/bandeja.py` — arma la bandeja de prensa del día desde `datos/fuentes.json` (sin dependencias ni IA).
 - `scripts/bandeja-diaria.sh` — guarda esa bandeja en la bóveda local.
 - `scripts/cosecha.py` — cosecha, clasifica y deduplica titulares (sin dependencias ni IA).
@@ -47,6 +48,9 @@ tocar código. Solo hay que guardar la nota; Workers reconstruye el sitio.
 
 La portada se arma sola con los datos, sin tocar HTML:
 
+- **Cabecera**: año romano y fecha completa en escritorio; en móvil (hasta
+  520 px) ambos van en una sola línea con «Año I - Stgo» a la izquierda y la
+  fecha corta (`MIE 23 DIC 2026`) a la derecha.
 - **Últimas noticias**: las 3 más recientes, justo bajo el grabado.
 - **Del archivo**: el título de una lectura, rotando uno por día.
 - **Bienvenida** (2/3) y **Últimos comunicados** (1/3, máximo 3).
@@ -56,7 +60,8 @@ La portada se arma sola con los datos, sin tocar HTML:
 Dos nombres visibles no coinciden con los archivos internos, que se conservan
 para no romper enlaces ni el CMS: `agenda.json` se muestra como **Eventos** (con
 «agenda» como alias en el texto y la ruta `#agenda`) y `recortes.json` se
-muestra como **Lecturas** (con la ruta `#recortes`).
+muestra como **Lecturas** (con la ruta `#recortes`). **Zarpazo** (el pasquín)
+usa la ruta `/zarpazo` y se edita en `datos/zarpazo.json`.
 
 ## Formato de los textos
 
@@ -139,6 +144,56 @@ Fuera del CMS se pueden copiar a mano a `assets/` y escribir la ruta. El
 validador avisa si la imagen no existe. No hay compresión automática: conviene
 subir WebP o JPG de hasta 1600 px y unos 300 KB.
 
+### Zarpazo (pasquín)
+
+La pestaña **Zarpazo** reúne los números del pasquín. Cada entrada de
+`datos/zarpazo.json` tiene:
+
+- `numero` — número del pasquín (0, 1, 2…).
+- `tema` — palabra del número (`Agua`, `Fuego`…), que se muestra en mayúsculas.
+- `fecha` — mes de publicación en formato `AAAA-MM`.
+- `lugar` — ciudad o comuna (opcional).
+- `pdf` — ruta al PDF dentro de `assets/zarpazo/`.
+- `descripcion` — texto breve opcional en Markdown.
+- `id` — identificador único opcional; se genera solo con el número y el tema.
+
+La sección lleva el título **Zarpazo** y el subtítulo **PASQUÍN**; cada número
+muestra abajo solo `N°0 · AGUA` en un tamaño discreto, junto a la portada
+dibujada desde la primera página del PDF, el lugar, el mes y **Descargar PDF**.
+La portada y el número enlazan al lector (`/zarpazo/0`). La ruta
+`/zarpazo/<numero>` abre el lector en un modal que contiene **solo la hoja**:
+sin cabecera, título, botones, flechas, puntos ni contador visibles. La
+hoja es un panfleto de una sola hoja con dos caras que gira sobre su centro
+con un resorte amortiguado: al dar la vuelta se ve el anverso actual y luego su
+reverso, sin bisagra de cuadernillo; se flexiona en seis franjas, y la luz y
+la sombra acompañan el movimiento como papel. En reposo la hoja queda plana,
+sin perspectiva ni transformaciones 3D, para que el texto no se ablande en
+pantallas de escritorio; el contexto 3D y la flexión se activan solo mientras
+la hoja gira. Un clic o toque en cualquier
+parte de la hoja alterna anverso y reverso; también se puede arrastrar con el
+ratón o el dedo para acompañar el giro, deslizar o usar las flechas `←` `→`.
+Se cierra tocando fuera, deslizando hacia abajo, con `Esc` o con el botón
+Atrás del navegador. Las caras se dibujan directamente desde el PDF con pdf.js
+(autoalojado, sin CDNs) a la resolución física de la pantalla y con
+sobrerrender de 2× en pantallas de 1×, en un canvas interno
+que no se enlaza ni se ofrece como imagen descargable. El PDF es la única copia
+portable y se descarga directamente desde la tarjeta de la lista
+(**Descargar PDF**); no se incrusta en un `iframe` (el CSP del sitio bloquea
+`object`).
+
+Para sumar un número nuevo:
+
+1. Copia el PDF a `assets/zarpazo/<nombre-base>.pdf`, por ejemplo
+   `assets/zarpazo/zarpazo-01-fuego.pdf`.
+2. Agrega la ficha en `datos/zarpazo.json` o desde Pages CMS (**Zarpazo**). El
+   PDF se sube a la librería **Zarpazo**, que apunta a `assets/zarpazo/`; no
+   hacen falta imágenes por página: el lector usa las páginas del PDF.
+3. Corre `node scripts/validar.mjs`: comprueba que el PDF exista en el repo,
+   que el mes sea válido y que no se repitan números ni `id`.
+
+No se inventan datos: el número, el tema, el lugar y el mes salen de la
+cabecera del pasquín; el validador no exige día ni autoría.
+
 ## Contacto
 
 `contacto-porlaanarquia@riseup.net` (alias de Riseup que entrega en
@@ -160,6 +215,12 @@ mergea; espera el deploy de Cloudflare Workers y comprueba que `develop` vuelva 
 `main`. Si algo falla, se detiene sin mergear.
 
 Con `--solo-pr` deja el PR abierto y validado, sin mergear.
+
+`publicar.sh` sincroniza `develop` con `origin/develop` antes de subir (rebase
+si hace falta) y la deja al día al terminar, para que la próxima corrida no
+quede atrasada. Para la cosecha automática conviene `scripts/publicar-cosecha.sh`:
+publica solo los cambios de `datos/` sobre `origin/main` en un worktree
+temporal, sin arrastrar lo que todavía está en beta en `develop`.
 
 Dos Actions completan el circuito:
 
@@ -251,7 +312,9 @@ resumen del feed; `--purgar-dias` controla cuánto se conserva en el índice.
 
 Los registros quedan en `~/.local/state/porlaanarquia/`. El cron de las 08:30
 corre con `PUBLICAR=1`: inserta los extractos y **publica en producción**
-(`main`). La bandeja de las 08:10 no publica.
+(`main`) solo los cambios de cosecha (`noticias.json`, `recortes.json` y
+`comunicados.json`) con `scripts/publicar-cosecha.sh`, sin incluir el resto de
+`develop`. La bandeja de las 08:10 no publica.
 
 ### Modo automático
 
@@ -399,7 +462,6 @@ Luego abrir `http://localhost:8001`.
 
 ## Estado
 
-El contenido se carga desde Pages CMS: hoy hay 9 notas, 8 lecturas, 7 eventos,
-4 efemérides y 5 comunicados, todavía con parte del material de ejemplo. Antes
-de publicar hay que reemplazar los textos y las fechas por información real. El
-correo de contacto ya es el definitivo.
+El contenido vive en `datos/*.json` y se edita con Pages CMS. El archivo del
+WordPress antiguo (2016–2019) quedó migrado, la sección **Zarpazo** (pasquín)
+ya está publicada en producción y el correo de contacto es el definitivo.
