@@ -8,6 +8,14 @@
     "detalle": "El periódico fue escrito e impreso en Cincinnati por Josiah Warren, anarquista individualista estadounidense, con tipos y planchas de su propia invención. Tuvo una existencia breve, de alrededor de un año.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/1_Gennaio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/The_Peaceful_Revolutionist)."
   },
   {
+    "titulo": "Huelga de Río Blanco",
+    "dia": 7,
+    "mes": 1,
+    "anio": 1907,
+    "texto": "Los obreros textiles de Río Blanco, en Veracruz, se levantaron contra el régimen de Porfirio Díaz y sufrieron una feroz represión militar.",
+    "detalle": "El conflicto estalló tras el paro patronal de diciembre de 1906 y la orden de Porfirio Díaz de reanudar las labores sin atender las demandas obreras. El 7 de enero de 1907 los trabajadores se amotinaron en la fábrica de huaraches de Río Blanco y extendieron la protesta a Nogales y Santa Rosa; la represión dejó un número nunca esclarecido de muertos y el episodio se convirtió en un antecedente de la Revolución mexicana.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Huelga_de_R%C3%ADo_Blanco)."
+  },
+  {
     "titulo": "Semana Trágica en Buenos Aires",
     "dia": 7,
     "mes": 1,
@@ -40,6 +48,14 @@
     "detalle": "En 1840 publicó ¿Qué es la propiedad?, donde formuló la célebre tesis de que la propiedad es un robo y desarrolló las bases del mutualismo. Su obra influyó en Bakunin, Kropotkin y Malatesta.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/15_Gennaio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Pierre-Joseph_Proudhon)."
   },
   {
+    "titulo": "Muere Pierre-Joseph Proudhon",
+    "dia": 19,
+    "mes": 1,
+    "anio": 1865,
+    "texto": "Falleció en Passy Pierre-Joseph Proudhon, filósofo y economista francés, el primero en reivindicar el término «anarquista».",
+    "detalle": "Autor de ¿Qué es la propiedad? (1840), formuló el mutualismo y una crítica radical de la propiedad y del Estado que influyó en el pensamiento libertario posterior. Murió en Passy el 19 de enero de 1865 y fue enterrado en el cementerio de Montparnasse.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Pierre-Joseph_Proudhon)."
+  },
+  {
     "titulo": "Muerte de Kôtoku Shûsui y sus 11 compañeros",
     "dia": 24,
     "mes": 1,
@@ -47,6 +63,22 @@
     "texto": "El 24 de Enero de 1911, doce anarquistas japoneses murieron en la horca bajo presuntos cargos de haber sido parte de una conspiración para asesinar al Emperador Meiji. Otros 12 anarquistas, entre cientos de sospechosos que fueron arrestados, recibieron cadena perpetua.",
     "detalle": "El 24 de Enero de 1911, doce anarquistas japoneses murieron en la horca bajo presuntos cargos de haber sido parte de una conspiración para asesinar al Emperador Meiji. Otros 12 anarquistas, entre cientos de sospechosos que fueron arrestados, recibieron cadena perpetua. En realidad, jamás se pudo comprobar que tal conspiración haya existido ni mucho menos que estos doce anarquistas hayan tomado parte alguna en ella. Como se desprende de un comunicado de la Embajada Japonesa en los EEUU, publicada en el Washington Herald, publicada el 30 de Diciembre de 1910, los condenados eran ante todo llevados a la horca por ser anarquistas: “El juicio de Denjiro Kotoku y los otros acusados, ha demostrado que son anarquistas comunistas. Ellos idearon un plan secreto para asesinar el pasado Agosto al Emperador así como a los ministros de Su Majestad, con el fin de propagar sus ideas de esta manera, a la vez que se entregaban al incendio y saqueo. Estos hechos han sido establecidos por sus confesiones, por la existencia de bombas y otras pruebas”.\n\nhttps://jjmlsm.wordpress.com/2016/01/24/sobre-la-muerte-de-kotoku-shusui-y-sus-11-companeros-1911/",
     "imagen": "assets/3.png"
+  },
+  {
+    "titulo": "Fusilamiento de Severino Di Giovanni",
+    "dia": 1,
+    "mes": 2,
+    "anio": 1931,
+    "texto": "Fue fusilado en Buenos Aires el anarquista italiano Severino Di Giovanni, figura del ala más radical del anarquismo argentino.",
+    "detalle": "Emigrado a Argentina, Di Giovanni se destacó por su campaña en defensa de Sacco y Vanzetti y por su oposición al fascismo y a la dictadura de José Félix Uriburu. Fue ejecutado el 1 de febrero de 1931 en medio de una fuerte represión política; el también anarquista Paulino Scarfó sería fusilado al día siguiente.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Severino_Di_Giovanni)."
+  },
+  {
+    "titulo": "Matanza de Plaza Colón",
+    "dia": 6,
+    "mes": 2,
+    "anio": 1906,
+    "texto": "Guardias civiles y marineros dispararon contra obreros en huelga reunidos en la plaza Colón de Antofagasta; decenas de personas murieron.",
+    "detalle": "La huelga era impulsada por los caldereros del Ferrocarril de Antofagasta a Bolivia y por las mancomunales obreras. El 6 de febrero de 1906, cuando se realizaba la concentración, la guardia del orden y un piquete de la marinería abrieron fuego; los informes oficiales hablaron de 48 muertos, aunque testigos y organizaciones obreras denunciaron una cifra mucho mayor.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Matanza_de_Plaza_Col%C3%B3n)."
   },
   {
     "titulo": "Muere Piotr Kropotkin",
@@ -87,6 +119,22 @@
     "anio": 1921,
     "texto": "Marinos y soldados de la fortaleza naval de Kronstadt se alzaron contra el gobierno bolchevique.",
     "detalle": "Los rebeldes reclamaban soviets libremente elegidos, libertades civiles y mayor autonomía económica para campesinos y obreros. La rebelión fue reprimida por el Ejército Rojo dirigido por Trotski; la fortaleza cayó el 17 de marzo, con miles de víctimas.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/1_Marzo). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Rebeli%C3%B3n_de_Kronstadt)."
+  },
+  {
+    "titulo": "Muere Lucy Parsons",
+    "dia": 7,
+    "mes": 3,
+    "anio": 1942,
+    "texto": "Falleció en Chicago Lucy Parsons, sindicalista y anarquista estadounidense, una de las oradoras más destacadas del movimiento obrero radical.",
+    "detalle": "Nacida en Virginia hacia 1853, hija de una esclava, se trasladó a Chicago y militó junto a su esposo Albert Parsons, ejecutado tras la revuelta de Haymarket. Defendió el anarcocomunismo y la organización obrera, y murió en un incendio el 7 de marzo de 1942.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Lucy_Parsons)."
+  },
+  {
+    "titulo": "Día Internacional de la Mujer Trabajadora",
+    "dia": 8,
+    "mes": 3,
+    "anio": 1917,
+    "texto": "Las trabajadoras de Petrogrado marcharon por el pan y contra la guerra en el Día Internacional de la Mujer, jornada que se consolidó como fecha de conmemoración y lucha.",
+    "detalle": "La Conferencia Internacional de Mujeres Socialistas reunida en Copenhague en 1910 había propuesto una jornada internacional de las mujeres. El 8 de marzo de 1917, las mujeres de Petrogrado protagonizaron mítines y manifestaciones que contribuyeron a desencadenar la Revolución de Febrero; desde entonces la fecha se extendió como Día Internacional de la Mujer Trabajadora y más tarde fue adoptada por la ONU.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/D%C3%ADa_Internacional_de_la_Mujer)."
   },
   {
     "titulo": "Asesinato de Salvador Seguí",
@@ -153,6 +201,14 @@
     "detalle": "Su obra Investigación acerca de la justicia política (1793) defendió la perfectibilidad humana, la abolición del Estado y la organización voluntaria de la sociedad. Fue esposo de Mary Wollstonecraft y padre de Mary Shelley.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/7_Aprile). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/William_Godwin)."
   },
   {
+    "titulo": "Asesinato de Emiliano Zapata",
+    "dia": 10,
+    "mes": 4,
+    "anio": 1919,
+    "texto": "Fue asesinado en Chinameca Emiliano Zapata, líder campesino y comandante del Ejército Libertador del Sur.",
+    "detalle": "Zapata encabezó la lucha por la tierra y los derechos de las comunidades campesinas del sur de México durante la Revolución mexicana. Fue emboscado y muerto por órdenes de Venustiano Carranza el 10 de abril de 1919; su figura quedó como símbolo de la resistencia campesina y del zapatismo.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Emiliano_Zapata)."
+  },
+  {
     "titulo": "Nace Benjamin Tucker",
     "dia": 17,
     "mes": 4,
@@ -176,6 +232,14 @@
     "detalle": "Participó en la República de los Consejos de Baviera, donde fue comisario de Educación, y fue un referente del anarquismo social y comunitario alemán. Fue asesinado por grupos de extrema derecha tras el aplastamiento de la república consejista.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/2_Maggio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Gustav_Landauer)."
   },
   {
+    "titulo": "Jornadas de Mayo de 1937",
+    "dia": 3,
+    "mes": 5,
+    "anio": 1937,
+    "texto": "Comenzaron en Barcelona los enfrentamientos de las Jornadas de Mayo, choque abierto entre el movimiento libertario y el gobierno republicano.",
+    "detalle": "Del 3 al 8 de mayo de 1937, la policía de la Generalidad intentó recuperar la central de la Telefónica, controlada por la CNT. El choque derivó en combates callejeros entre anarquistas y fuerzas comunistas y gubernamentales, con cientos de muertos. La represión posterior debilitó a la CNT-FAI y precedió al asesinato de Camillo Berneri.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Jornadas_de_Mayo_de_1937)."
+  },
+  {
     "titulo": "Asesinato de Camillo Berneri",
     "dia": 5,
     "mes": 5,
@@ -190,6 +254,22 @@
     "anio": 1940,
     "texto": "Falleció en Toronto Emma Goldman, anarquista, escritora y agitadora lituano-estadounidense.",
     "detalle": "Militante en Estados Unidos desde 1885, fue perseguida y deportada en 1919 por su oposición a la guerra y su activismo revolucionario. Pasó sus últimos años en Europa y Canadá, apoyando la revolución española de 1936.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/14_Maggio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Emma_Goldman)."
+  },
+  {
+    "titulo": "Muere Mauricio «Punki Mauri» Morales Duarte",
+    "dia": 22,
+    "mes": 5,
+    "anio": 2009,
+    "texto": "Murió en Santiago el joven anarquista Mauricio Morales Duarte, conocido como «Punki Mauri», al estallar la bomba que transportaba cerca de la Escuela de Gendarmería.",
+    "detalle": "Mauricio Morales, estudiante de Historia de 27 años, murió en la madrugada del 22 de mayo de 2009 cuando el artefacto explosivo que llevaba en una mochila detonó antes de ser instalado en la Escuela de Gendarmería de Santiago. En su memoria, cada mayo se convoca el «Mayo Negro» con acciones de solidaridad y protesta.\n\nFuente: [La Tercera](https://www.latercera.com/la-tercera-pm/noticia/aniversario-de-la-muerte-del-punki-mauri-reactiva-colocacion-de-bombas-y-ataques-incendiarios-en-la-rm/VE2QQNAD45EXBHTGBZF3TMOKAQ/). Contrastado con [Indymedia Argentina](https://argentina.indymedia.org/2019/04/24/mayo-negro-en-recuerdo-del-anarquista-mauricio-morales/)."
+  },
+  {
+    "titulo": "Semana Sangrienta de París",
+    "dia": 28,
+    "mes": 5,
+    "anio": 1871,
+    "texto": "Tras siete días de combates, el Ejército de Versalles retomó París y desató la represión conocida como la Semana Sangrienta contra la Comuna.",
+    "detalle": "Entre el 21 y el 28 de mayo de 1871, las tropas gubernamentales recuperaron la capital barrio a barrio. La represión dejó miles de muertos y detenidos, y puso fin a la Comuna de París. La Semana Sangrienta quedó como símbolo del costo de la derrota comunera y de la violencia de la restauración.\n\nFuente: [Wikipedia en inglés](https://en.wikipedia.org/wiki/Semaine_sanglante). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Comuna_de_Par%C3%ADs)."
   },
   {
     "titulo": "Nace Mijaíl Bakunin",
@@ -216,12 +296,28 @@
     "detalle": "Wilckens, obrero y periodista, asesinó a Varela en enero de 1923 como represalia por la masacre de trabajadores en la Patagonia rebelde. Condenado a prisión, fue abatido en su celda por un miembro de la Liga Patriótica Argentina que entró armado en la cárcel.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Kurt_Gustav_Wilckens)."
   },
   {
+    "titulo": "Muere Voltairine de Cleyre",
+    "dia": 20,
+    "mes": 6,
+    "anio": 1912,
+    "texto": "Falleció en Chicago Voltairine de Cleyre, escritora anarquista estadounidense considerada una pionera del feminismo individualista.",
+    "detalle": "Nacida en Michigan en 1866, de Cleyre desarrolló una obra que combinaba anarquismo, feminismo y librepensamiento. Escribió y militó durante décadas en Estados Unidos y murió en Chicago el 20 de junio de 1912.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Voltairine_de_Cleyre)."
+  },
+  {
     "titulo": "Muere Max Stirner",
     "dia": 26,
     "mes": 6,
     "anio": 1856,
     "texto": "Falleció en Berlín Max Stirner, filósofo alemán y autor de El único y su propiedad.",
     "detalle": "Su obra, publicada en 1845, expuso una crítica radical del Estado, la religión y la moral desde el egoísmo individualista. Su pensamiento influyó en el anarquismo individualista y en corrientes posteriores.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/26_Giugno). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Max_Stirner)."
+  },
+  {
+    "titulo": "Nace Emma Goldman",
+    "dia": 27,
+    "mes": 6,
+    "anio": 1869,
+    "texto": "Nació en Kaunas Emma Goldman, anarquista, escritora y activista lituano-estadounidense, conocida como «la mujer más peligrosa de América».",
+    "detalle": "Emigró a Estados Unidos en 1885 y se convirtió en una de las principales divulgadoras del anarquismo, el feminismo y la libertad de expresión. Editó la revista Mother Earth y fue perseguida por las autoridades estadounidenses; murió en Toronto el 14 de mayo de 1940.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Emma_Goldman)."
   },
   {
     "titulo": "Fundación de la IWW",
@@ -240,6 +336,14 @@
     "detalle": "Compañero y colaborador de Emma Goldman, intentó en 1892 atentar contra el empresario Henry Clay Frick en el contexto de la huelga de Homestead. Escribió Memorias de prisión de un anarquista y El ABC del anarquismo.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/28_Giugno). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Alexander_Berkman)."
   },
   {
+    "titulo": "Revuelta de Stonewall",
+    "dia": 28,
+    "mes": 6,
+    "anio": 1969,
+    "texto": "Una redada policial en el bar Stonewall Inn de Nueva York desencadenó varios días de protestas que dieron origen al movimiento de liberación LGBT y al Día del Orgullo.",
+    "detalle": "La madrugada del 28 de junio de 1969, la policía irrumpió en el Stonewall Inn, en Greenwich Village. Las personas presentes resistieron la detención y la protesta se prolongó durante varios días. El episodio se convirtió en el hito fundacional del orgullo LGBT y se conmemora cada junio con las marchas del Orgullo.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Disturbios_de_Stonewall)."
+  },
+  {
     "titulo": "Publicación de ¿Qué es la propiedad?",
     "dia": 30,
     "mes": 6,
@@ -248,12 +352,36 @@
     "detalle": "En sus páginas aparece la célebre fórmula «la propiedad es un robo» y se critica la legitimidad del derecho de propiedad. El libro influyó decisivamente en el pensamiento libertario posterior.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/30_Giugno). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/%C2%BFQu%C3%A9_es_la_propiedad%3F)."
   },
   {
+    "titulo": "Muere Mijaíl Bakunin",
+    "dia": 1,
+    "mes": 7,
+    "anio": 1876,
+    "texto": "Falleció en Berna Mijaíl Bakunin, revolucionario ruso y uno de los principales teóricos del anarquismo.",
+    "detalle": "Bakunin fue una figura central de la Primera Internacional y del ala antiautoritaria que se enfrentó a Marx. Desarrolló una crítica radical del Estado y de la religión y defendió la acción revolucionaria colectiva. Murió en Berna el 1 de julio de 1876.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Mija%C3%ADl_Bakunin)."
+  },
+  {
+    "titulo": "Programa del Partido Liberal Mexicano",
+    "dia": 1,
+    "mes": 7,
+    "anio": 1906,
+    "texto": "Se publicó el Manifiesto y Programa del Partido Liberal Mexicano, que combinó demandas obreras y campesinas con una creciente orientación libertaria.",
+    "detalle": "El programa, impulsado por la Junta Organizadora del PLM y los hermanos Flores Magón, exigía jornada de ocho horas, prohibición del trabajo infantil, salario mínimo y educación laica y gratuita, entre otras reivindicaciones. El PLM influyó en las huelgas de Cananea y Río Blanco y en la preparación de la insurrección de 1910.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Partido_Liberal_Mexicano)."
+  },
+  {
     "titulo": "Muere Élisée Reclus",
     "dia": 4,
     "mes": 7,
     "anio": 1905,
     "texto": "Falleció en Thourout, Bélgica, Élisée Reclus, geógrafo y anarquista francés.",
     "detalle": "Autor de una vasta obra geográfica y de una intensa militancia libertaria, colaboró con Kropotkin y participó en la Internacional. Sus ideas sobre la geografía social y la organización del territorio siguen siendo referencia.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/4_Luglio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/%C3%89lis%C3%A9e_Reclus)."
+  },
+  {
+    "titulo": "Huelga general de São Paulo",
+    "dia": 9,
+    "mes": 7,
+    "anio": 1917,
+    "texto": "La muerte del anarquista José Martínez durante una protesta obrera desencadenó en São Paulo una huelga general con fuerte dirección anarquista.",
+    "detalle": "El 9 de julio de 1917, la caballería cargó contra trabajadores reunidos frente a la fábrica Mariângela y mató a José Martínez, joven anarquista español. La huelga se extendió por São Paulo y otras ciudades brasileñas con demandas de jornada de ocho horas, aumentos salariales y mejores condiciones de trabajo; fue la primera huelga general de la historia de Brasil y duró unos 30 días.\n\nFuente: [Wikipedia en portugués](https://pt.wikipedia.org/wiki/Greve_geral_de_1917)."
   },
   {
     "titulo": "Muere Erich Mühsam",
@@ -280,12 +408,44 @@
     "detalle": "La clase trabajadora asaltó cuarteles, se armó y tomó fábricas, transportes y tierras, que fueron colectivizados en muchas regiones. En paralelo se formaron milicias populares para combatir a los sublevados y se inició un proceso de transformación social en la España republicana.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/19_Luglio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Revoluci%C3%B3n_social_espa%C3%B1ola_de_1936)."
   },
   {
+    "titulo": "Muere Francisco Ascaso",
+    "dia": 20,
+    "mes": 7,
+    "anio": 1936,
+    "texto": "Murió en Barcelona Francisco Ascaso, militante anarcosindicalista de la CNT y miembro de Los Solidarios, durante el asalto al cuartel de las Atarazanas.",
+    "detalle": "Ascaso fue uno de los principales cuadros de la CNT y compañero de Buenaventura Durruti en Los Solidarios. El 20 de julio de 1936, al estallar la guerra civil, combatió en las calles de Barcelona y murió durante el asalto al cuartel de las Atarazanas.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Francisco_Ascaso)."
+  },
+  {
+    "titulo": "Muerte de Carlo Giuliani",
+    "dia": 20,
+    "mes": 7,
+    "anio": 2001,
+    "texto": "Carlo Giuliani, activista italiano de 23 años, murió en Génova durante las protestas contra la cumbre del G8.",
+    "detalle": "El 20 de julio de 2001, en el contexto de la contracumbre del G8 en Génova, Giuliani fue abatido de un disparo por un carabinero y luego atropellado por un vehículo policial durante los enfrentamientos. El caso tuvo una enorme repercusión internacional y alimentó las críticas a la represión policial y al orden de seguridad de la cumbre.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Muerte_de_Carlo_Giuliani)."
+  },
+  {
+    "titulo": "Muere Errico Malatesta",
+    "dia": 22,
+    "mes": 7,
+    "anio": 1932,
+    "texto": "Falleció en Roma Errico Malatesta, uno de los principales teóricos y propagandistas del anarquismo italiano.",
+    "detalle": "Malatesta participó en la Primera Internacional y en numerosas insurrecciones, y desarrolló una extensa labor periodística y organizativa. Perseguido y vigilado por el fascismo, murió en Roma el 22 de julio de 1932.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Errico_Malatesta)."
+  },
+  {
     "titulo": "Muere Néstor Majnó",
     "dia": 25,
     "mes": 7,
     "anio": 1934,
     "texto": "Falleció en París Néstor Majnó, revolucionario anarquista ucraniano y líder del Ejército Insurreccional de Ucrania.",
     "detalle": "Durante la guerra civil ucraniana encabezó el movimiento majnovista, basado en comunas agrarias y soviets libres, y combatió sucesivamente a las tropas alemanas, a los ejércitos blancos y a los bolcheviques. Murió exiliado en París, tras años de enfermedad y persecución.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/25_Luglio). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/N%C3%A9stor_Majn%C3%B3)."
+  },
+  {
+    "titulo": "Semana Trágica en Barcelona",
+    "dia": 26,
+    "mes": 7,
+    "anio": 1909,
+    "texto": "La huelga general contra el envío de reservistas a Marruecos derivó en la Semana Trágica, una revuelta popular duramente reprimida en Barcelona.",
+    "detalle": "Los hechos se extendieron entre el 26 de julio y el 2 de agosto de 1909. La huelga derivó en disturbios, barricadas e incendios de edificios religiosos; la represión dejó 78 muertos en Barcelona y miles de detenidos, y culminó con la ejecución del pedagogo anarquista Francisco Ferrer Guardia el 13 de octubre de 1909.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Semana_Tr%C3%A1gica_%28Espa%C3%B1a%29)."
   },
   {
     "titulo": "Linchamiento de Frank Little",
@@ -320,6 +480,14 @@
     "detalle": "Habían sido condenados por un asesinato cometido en 1920 en un juicio plagado de prejuicios contra los inmigrantes y los anarquistas. Las protestas internacionales no impidieron la ejecución; en 1977 el gobernador de Massachusetts reconoció que habían sido juzgados injustamente.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/23_Agosto). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Muerte_de_Sacco_y_Vanzetti)."
   },
   {
+    "titulo": "Congreso de La Haya de la AIT",
+    "dia": 2,
+    "mes": 9,
+    "anio": 1872,
+    "texto": "Comenzó en La Haya el congreso de la Primera Internacional que consumó la ruptura entre marxistas y bakuninistas.",
+    "detalle": "Entre el 2 y el 7 de septiembre de 1872, 65 delegados discutieron el futuro de la Asociación Internacional de Trabajadores. El congreso aprobó las tesis de Marx sobre la organización política del proletariado y expulsó a los bakuninistas; estos respondieron con el Congreso de Saint-Imier, que fundó la Internacional antiautoritaria.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Congreso_de_La_Haya_de_1872)."
+  },
+  {
     "titulo": "Golpe de Estado en Chile",
     "dia": 11,
     "mes": 9,
@@ -352,6 +520,14 @@
     "detalle": "Fundó el periódico Regeneración y el Partido Liberal Mexicano, que en 1906 publicó un programa de reformas sociales y de tierra; más tarde adoptó posiciones anarquistas. Murió en prisión en Estados Unidos en 1922. Anarcopedia data su nacimiento en 1874; aquí se sigue la fecha de 1873, aceptada por la Wikipedia y la mayoría de las fuentes.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/16_Settembre). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Ricardo_Flores_Mag%C3%B3n)."
   },
   {
+    "titulo": "Incidente Amakasu",
+    "dia": 16,
+    "mes": 9,
+    "anio": 1923,
+    "texto": "En medio de la represión tras el gran terremoto de Kantō, la policía militar japonesa asesinó a los anarquistas Ōsugi Sakae e Itō Noe y al sobrino de Ōsugi, Munekazu Tachibana.",
+    "detalle": "El 16 de septiembre de 1923, el teniente Masahiko Amakasu y la Kempeitai detuvieron a Ōsugi Sakae, a su compañera Itō Noe y al niño Munekazu Tachibana; los tres fueron estrangulados en sus celdas. El crimen se inscribió en la masacre de Kantō, que golpeó a anarquistas, socialistas, coreanos y otros disidentes. Amakasu fue condenado a siete años y medio de prisión y liberado por amnistía tras dos años.\n\nFuente: [Wikipedia en inglés](https://en.wikipedia.org/wiki/Amakasu_Incident)."
+  },
+  {
     "titulo": "Fundación de la Federación Anarquista Italiana",
     "dia": 19,
     "mes": 9,
@@ -368,12 +544,60 @@
     "detalle": "Tras su militancia en Londres y su exilio en Estados Unidos, dedicó sus últimos años a la reflexión y a la organización del movimiento anarquista. Sus escritos sobre anarcosindicalismo, nacionalismo y cultura influyeron en el pensamiento libertario del siglo XX.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/19_Settembre). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Rudolf_Rocker)."
   },
   {
+    "titulo": "Fundación de la Primera Internacional",
+    "dia": 28,
+    "mes": 9,
+    "anio": 1864,
+    "texto": "Se fundó en Londres la Asociación Internacional de Trabajadores, la Primera Internacional, con participación de sindicalistas, socialistas y anarquistas.",
+    "detalle": "El 28 de septiembre de 1864, una gran reunión en St Martin's Hall, en Londres, resolvió crear una organización internacional de trabajadores. La AIT reunió a corrientes muy diversas y fue escenario del conflicto entre el marxismo y el anarquismo bakuninista, que se expresó en el Congreso de La Haya de 1872.\n\nFuente: [Wikipedia en inglés](https://en.wikipedia.org/wiki/First_International). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Primera_Internacional)."
+  },
+  {
+    "titulo": "Muere José Domingo Gómez Rojas",
+    "dia": 29,
+    "mes": 9,
+    "anio": 1920,
+    "texto": "Falleció en Santiago el poeta anarquista José Domingo Gómez Rojas, tras ser detenido y torturado en el contexto de la represión de la Guerra de don Ladislao.",
+    "detalle": "Gómez Rojas, poeta y militante libertario, fue encarcelado en 1920 junto a otros dirigentes obreros y estudiantes durante la campaña represiva conocida como Guerra de don Ladislao. Su salud se deterioró en prisión y murió el 29 de septiembre de 1920; su funeral congregó a decenas de miles de personas y se convirtió en una manifestación política contra la oligarquía.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Jos%C3%A9_Domingo_G%C3%B3mez_Rojas). Contrastado con [Memoria Chilena](https://www.memoriachilena.gob.cl/602/w3-article-3476.html)."
+  },
+  {
+    "titulo": "Muere Luisa Capetillo",
+    "dia": 10,
+    "mes": 10,
+    "anio": 1922,
+    "texto": "Falleció en Río Piedras Luisa Capetillo, escritora, periodista y anarquista puertorriqueña, pionera del feminismo y del sindicalismo en la isla.",
+    "detalle": "Capetillo trabajó como lectora en fábricas de tabaco, organizó a trabajadores y defendió el amor libre, la educación racionalista y la igualdad de las mujeres. Publicó ensayos y periodismo libertario y murió de tuberculosis el 10 de octubre de 1922.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Luisa_Capetillo)."
+  },
+  {
     "titulo": "Ejecución de Francisco Ferrer Guardia",
     "dia": 13,
     "mes": 10,
     "anio": 1909,
     "texto": "Fue fusilado en Barcelona Francisco Ferrer Guardia, pedagogo y anarquista fundador de la Escuela Moderna.",
     "detalle": "Ferrer fue condenado a muerte por un consejo de guerra que lo acusó de instigar la Semana Trágica de Barcelona, pese a la falta de pruebas. Su ejecución provocó protestas internacionales y lo convirtió en un símbolo de la educación racionalista y del anarquismo español.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/13_Ottobre). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Francisco_Ferrer_Guardia)."
+  },
+  {
+    "titulo": "Estallido social en Chile",
+    "dia": 18,
+    "mes": 10,
+    "anio": 2019,
+    "texto": "Una oleada de evasiones en el Metro de Santiago derivó en protestas masivas y en el llamado estallido social.",
+    "detalle": "El alza de la tarifa del transporte público activó protestas estudiantiles y evasiones masivas que el 18 de octubre de 2019 paralizaron el Metro de Santiago. La represión y el estado de emergencia multiplicaron las manifestaciones en todo el país; el estallido se prolongó durante meses y se convirtió en un punto de inflexión política y social en Chile.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Estallido_social)."
+  },
+  {
+    "titulo": "Huelga de la carne en Santiago",
+    "dia": 22,
+    "mes": 10,
+    "anio": 1905,
+    "texto": "La protesta contra el alza del impuesto a la carne en Santiago terminó con una brutal represión militar que dejó cientos de muertos.",
+    "detalle": "La manifestación convocada por el Partido Democrático y organizaciones obreras el 22 de octubre de 1905 derivó en disturbios y saqueos. Las tropas del Ejército, al mando del general Roberto Silva Renard, dispararon contra la multitud; las estimaciones oficiales y de la prensa oscilan entre 200 y 300 muertos. La jornada se inscribió en el ciclo de protestas obreras que precedió a la Masacre de la Escuela Santa María de Iquique.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Mitin_de_la_carne)."
+  },
+  {
+    "titulo": "Asesinato de Brad Will",
+    "dia": 27,
+    "mes": 10,
+    "anio": 2006,
+    "texto": "Fue asesinado en Oaxaca el periodista estadounidense Brad Will, camarógrafo independiente y militante anarquista, mientras cubría el conflicto de la APPO.",
+    "detalle": "Brad Will, colaborador de Indymedia, documentaba las protestas de la Asamblea Popular de los Pueblos de Oaxaca cuando fue alcanzado por disparos durante un ataque armado contra una barricada el 27 de octubre de 2006. Murió con su cámara de video en las manos y su muerte generó denuncias internacionales por la represión contra el movimiento de Oaxaca.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Brad_Will)."
   },
   {
     "titulo": "Fundación de la CNT",
@@ -424,6 +648,14 @@
     "detalle": "Cumplía condena por sus actividades revolucionarias y su muerte, atribuida a problemas de salud y a las condiciones del penal, despertó sospechas de negligencia o represalia. Sus restos fueron repatriados a México y es recordado como una figura central del anarquismo mexicano.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/21_Novembre). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Ricardo_Flores_Mag%C3%B3n)."
   },
   {
+    "titulo": "Muere Anselmo Lorenzo",
+    "dia": 30,
+    "mes": 11,
+    "anio": 1914,
+    "texto": "Falleció en Barcelona Anselmo Lorenzo, uno de los pioneros del anarquismo español.",
+    "detalle": "Lorenzo participó en la Primera Internacional en España y en la Federación de Trabajadores de la Región Española, y fue autor de El proletariado militante. Conocido como «el abuelo del anarquismo español», murió en Barcelona el 30 de noviembre de 1914.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Anselmo_Lorenzo)."
+  },
+  {
     "titulo": "Nace Errico Malatesta",
     "dia": 4,
     "mes": 12,
@@ -432,12 +664,52 @@
     "detalle": "Militó en la Internacional, participó en la Banda del Matese y pasó años en prisión y en el exilio, entre Italia, Argentina, Estados Unidos y Gran Bretaña. Fundó y dirigió publicaciones como Umanità Nova y defendió un anarquismo comunista, revolucionario y organizador. Anarcopedia data su nacimiento el 14 de diciembre; aquí se sigue la fecha del 4 de diciembre, aceptada por la Wikipedia y la mayoría de las fuentes.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Errico_Malatesta)."
   },
   {
+    "titulo": "Muerte de Alexandros Grigoropoulos",
+    "dia": 6,
+    "mes": 12,
+    "anio": 2008,
+    "texto": "La muerte de Alexandros Grigoropoulos, adolescente de 15 años abatido por un policía en Atenas, desencadenó la revuelta de 2008 en Grecia.",
+    "detalle": "El 6 de diciembre de 2008, el estudiante fue mortalmente herido de bala por un policía en el barrio de Exarcheia, en Atenas. La noticia provocó disturbios, saqueos y protestas en toda Grecia, especialmente en los barrios y centros sociales anarquistas; la revuelta se prolongó durante semanas y marcó la memoria política griega reciente.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Revuelta_en_Grecia_de_2008)."
+  },
+  {
     "titulo": "Nace Piotr Kropotkin",
     "dia": 9,
     "mes": 12,
     "anio": 1842,
     "texto": "Nació en Moscú Piotr Kropotkin, geógrafo, escritor y teórico anarquista ruso.",
     "detalle": "Miembro de una familia aristocrática, renunció a sus privilegios y dedicó su vida a la investigación geográfica y a la militancia libertaria. Formuló el anarcocomunismo y la teoría del apoyo mutuo, y murió en 1921 en Dmitrov.\n\nFuente: [Anarcopedia](https://www.anarcopedia.org/index.php/9_Dicembre). Contrastado con [Wikipedia en español](https://es.wikipedia.org/wiki/Piotr_Kropotkin)."
+  },
+  {
+    "titulo": "Atentado de Piazza Fontana",
+    "dia": 12,
+    "mes": 12,
+    "anio": 1969,
+    "texto": "Una bomba explotó en la sede del Banco Nacional de Agricultura en Milán; el atentado marcó el inicio de la «estrategia de la tensión» en Italia.",
+    "detalle": "El 12 de diciembre de 1969, una bomba atribuida a grupos neofascistas mató a 17 personas e hirió a 88 en la Piazza Fontana de Milán. El atentado fue utilizado para culpabilizar a los anarquistas y justificar la represión; la muerte de Giuseppe Pinelli y las investigaciones posteriores revelaron la manipulación policial y política del caso.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Atentado_de_Piazza_Fontana)."
+  },
+  {
+    "titulo": "Atentado de Antonio Ramón Ramón",
+    "dia": 14,
+    "mes": 12,
+    "anio": 1914,
+    "texto": "El obrero español Antonio Ramón Ramón atentó contra el general Roberto Silva Renard, responsable de la Masacre de la Escuela Santa María de Iquique.",
+    "detalle": "Ramón buscaba vengar a su medio hermano Manuel Vaca, muerto en la masacre de 1907. El 14 de diciembre de 1914 disparó por la espalda a Silva Renard en Santiago; el general sobrevivió, aunque quedó herido y se retiró del ejército. Ramón fue capturado y encarcelado, y su acción generó una campaña internacional de solidaridad.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Antonio_Ram%C3%B3n_Ram%C3%B3n)."
+  },
+  {
+    "titulo": "Muere Giuseppe Pinelli",
+    "dia": 15,
+    "mes": 12,
+    "anio": 1969,
+    "texto": "Giuseppe Pinelli, militante anarquista italiano, murió al caer desde la ventana de la comisaría donde era interrogado por el atentado de Piazza Fontana.",
+    "detalle": "Pinelli, partisano y ferroviario, fue detenido junto a otros anarquistas tras el atentado del 12 de diciembre de 1969. El 15 de diciembre, durante su interrogatorio en la comisaría de Milán, cayó desde una ventana del cuarto piso y murió. La investigación oficial habló de un desmayo, pero el caso se convirtió en un símbolo de la brutalidad policial y de la represión contra el movimiento obrero.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Giuseppe_Pinelli)."
+  },
+  {
+    "titulo": "Masacre de la Escuela Santa María de Iquique",
+    "dia": 21,
+    "mes": 12,
+    "anio": 1907,
+    "texto": "Tropas del Ejército dispararon contra miles de obreros del salitre y sus familias recluidos en la Escuela Santa María de Iquique.",
+    "detalle": "La huelga general de los trabajadores del salitre, que exigía mejores salarios y condiciones de trabajo, fue reprimida por orden del gobierno de Pedro Montt. El general Roberto Silva Renard ordenó disparar contra la multitud concentrada en la escuela el 21 de diciembre de 1907. Las cifras de víctimas varían entre las 126 reconocidas oficialmente y las más de 2 000 denunciadas por testigos y organizaciones obreras, con estimaciones que llegan hasta 3 600.\n\nFuente: [Wikipedia en español](https://es.wikipedia.org/wiki/Matanza_de_la_Escuela_Santa_Mar%C3%ADa_de_Iquique)."
   },
   {
     "titulo": "Refundación de la AIT",
