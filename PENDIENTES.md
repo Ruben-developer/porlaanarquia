@@ -121,6 +121,12 @@ scripts/publicar.sh "feat: qué cambia"
 - [x] Reparto: 7 notas en `datos/noticias.json`, 31 lecturas en
       `datos/recortes.json`, 13 actividades en `datos/agenda.json` y 6 avisos y
       convocatorias en `datos/comunicados.json`.
+- [x] Reclasificación (2026-12-31): `wp-689`, `wp-651`, `wp-589` y `wp-576`
+      pasaron de Comunicados a Eventos. `wp-689` se separó en dos actividades:
+      el conversatorio del sábado 27 de abril de 2019 (con el afiche del 20 de
+      abril en la galería) y la Jornada Ácrata del sábado 11 de mayo de 2019.
+      La Jornada en Solidaridad con Franco Contreras incorpora su afiche.
+      Quedan 7 comunicados y 26 actividades.
 - [x] Tipos de Lecturas en `.pages.yml`: Extracto, Frase, Historia, Artículo,
       Biografía, Entrevista y Documento.
 - [ ] 38 imágenes del WordPress viejo no se pudieron recuperar (403/410 en
